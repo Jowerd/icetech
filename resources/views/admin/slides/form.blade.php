@@ -12,7 +12,7 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom gap-3">
             <div>
                 <h4 class="fw-bold text-dark mb-1">{{ $slide->exists ? 'სლაიდის რედაქტირება' : 'ახალი სლაიდი' }}</h4>
-                <p class="text-muted small mb-0">hero ბანერის სლაიდის ინფორმაცია</p>
+                <p class="text-muted small mb-0">აქტიური სლაიდი მთავარ გვერდზე გამოჩნდება შენახვისთანავე.</p>
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('admin.slides.index') }}" class="btn btn-light border rounded-1 fw-bold px-3 small">გაუქმება</a>
@@ -22,6 +22,13 @@
             </div>
         </div>
 
+        @if($errors->any())
+            <div class="alert alert-danger" role="alert">
+                @foreach($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
         <div class="row g-4">
 
             {{-- მარცხენა: ტექსტური ველები --}}
@@ -31,7 +38,7 @@
 
                         <div>
                             <label class="form-label small fw-bold text-uppercase text-secondary">სათაური <span class="text-danger">*</span></label>
-                            <input type="text" name="title"
+                            <input type="text" name="title" maxlength="255"
                                    value="{{ old('title', $slide->title) }}"
                                    class="form-control shadow-none @error('title') is-invalid @enderror"
                                    placeholder="მაგ: პროფესიონალური სამზარეულო" required autofocus>
@@ -40,7 +47,7 @@
 
                         <div>
                             <label class="form-label small fw-bold text-uppercase text-secondary">ქვეტექსტი</label>
-                            <textarea name="description" rows="3" maxlength="500"
+                            <textarea name="description" rows="3" maxlength="255"
                                       class="form-control shadow-none @error('description') is-invalid @enderror"
                                       placeholder="მოკლე აღწერა სლაიდის ქვეშ...">{{ old('description', $slide->description) }}</textarea>
                             @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -49,14 +56,14 @@
                         <div class="row g-3">
                             <div class="col-sm-5">
                                 <label class="form-label small fw-bold text-uppercase text-secondary">ღილაკის ტექსტი</label>
-                                <input type="text" name="button_text"
+                                <input type="text" name="button_text" maxlength="100"
                                        value="{{ old('button_text', $slide->button_text) }}"
                                        class="form-control shadow-none"
                                        placeholder="მაგ: პროდუქციის ნახვა">
                             </div>
                             <div class="col-sm-7">
                                 <label class="form-label small fw-bold text-uppercase text-secondary">ღილაკის ბმული</label>
-                                <input type="text" name="button_url"
+                                <input type="text" name="button_url" maxlength="255"
                                        value="{{ old('button_url', $slide->button_url) }}"
                                        class="form-control shadow-none"
                                        placeholder="მაგ: /products ან https://...">
@@ -66,13 +73,14 @@
                         <div class="row g-3 align-items-center">
                             <div class="col-sm-4">
                                 <label class="form-label small fw-bold text-uppercase text-secondary">თანმიმდევრობა</label>
-                                <input type="number" name="order" min="0" max="99"
+                                <input type="number" name="order" min="0" max="255"
                                        value="{{ old('order', $slide->order ?? 0) }}"
                                        class="form-control shadow-none" style="max-width:100px">
-                                <span class="form-text text-muted" style="font-size:.7rem">0 = პირველი</span>
+                                <span class="form-text text-muted" style="font-size:.7rem">მცირე ნომერი წინ გამოჩნდება</span>
                             </div>
                             <div class="col-sm-8 pt-3">
                                 <div class="form-check form-switch mt-1">
+                                    <input type="hidden" name="is_active" value="0">
                                     <input class="form-check-input" type="checkbox" name="is_active"
                                            value="1" id="isActive"
                                            {{ old('is_active', $slide->is_active ?? true) ? 'checked' : '' }}>
@@ -102,18 +110,18 @@
                                     <p class="mt-2 mb-0" style="font-size:.75rem">აირჩიეთ ფაილი</p>
                                 </div>
                             @else
-                                <img id="imagePreview" src="" class="w-100 d-none">
+                                <img id="imagePreview" class="w-100 d-none">
                                 <div id="placeholderText" class="text-center p-4 text-muted">
                                     <i class="bi bi-image fs-1 opacity-25"></i>
                                     <p class="mt-2 mb-0" style="font-size:.75rem">აირჩიეთ სლაიდის ფოტო</p>
                                 </div>
                             @endif
                         </div>
-                        <input type="file" name="image" id="imageInput" accept="image/*"
+                        <input type="file" name="image" id="imageInput" accept="image/jpeg,image/png,image/webp"
                                class="form-control form-control-sm border-2 shadow-none"
                                onchange="previewImage(event)">
                         <p class="text-muted mt-2 mb-0 text-center" style="font-size:.68rem">
-                            <i class="bi bi-info-circle me-1"></i>JPG, PNG, WEBP — რეკომენდებული: 1920×800px
+                            <i class="bi bi-info-circle me-1"></i>JPG, PNG, WebP · მაქს. 4 მბ · რეკომენდებულია 1920 × 800 პიქსელი
                         </p>
                     </div>
                 </div>

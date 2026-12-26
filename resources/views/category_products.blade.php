@@ -81,9 +81,9 @@
         ['label' => 'პროდუქცია', 'url' => route('products')],
         ['label' => $category->name, 'url' => '']
     ]])
-    <div class="category-container py-2">
+    <div class="category-container pb-2">
         {{-- კატეგორიის სათაური --}}
-        <div class="category-header" style="padding: 14px 0 10px; margin-bottom: 14px;">
+        <div class="category-header">
             <h1>{{ $category->name }}</h1>
         </div>
 

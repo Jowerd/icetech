@@ -12,6 +12,7 @@
 @section('og_url', url('/'))
 
 @push('styles')
+    <link rel="stylesheet" href="{{ asset('css/product-slider.css?v=' . filemtime(public_path('css/product-slider.css'))) }}">
     <link rel="stylesheet" href="{{ asset('css/home-sliders.css?v=' . filemtime(public_path('css/home-sliders.css'))) }}">
     <link rel="stylesheet" href="{{ asset('css/layout.css?v='       . filemtime(public_path('css/layout.css'))) }}">
     <link rel="stylesheet" href="{{ asset('css/category.css?v='     . filemtime(public_path('css/category.css'))) }}">
@@ -33,5 +34,6 @@
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('js/product-slider.js?v=' . filemtime(public_path('js/product-slider.js'))) }}" defer></script>
     <script src="{{ asset('js/home-sliders.js?v=' . filemtime(public_path('js/home-sliders.js'))) }}" defer></script>
 @endpush

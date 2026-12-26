@@ -1,301 +1,155 @@
-{{-- ===== Hero Carousel — full-width, DB-driven ===== --}}
-@if(isset($slides) && $slides->isNotEmpty())
-<div class="hero-carousel-wrap">
-    <div class="hero-carousel-frame">
-        <div id="mainCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="false">
-            @if($slides->count() > 1)
-            <div class="carousel-indicators hero-indicators">
-                @foreach($slides as $i => $slide)
-                <button type="button"
-                        data-bs-target="#mainCarousel"
-                        data-bs-slide-to="{{ $i }}"
-                        class="{{ $i === 0 ? 'active' : '' }}"
-                        @if($i === 0) aria-current="true" @endif
-                        aria-label="სლაიდი {{ $i + 1 }}"></button>
-                @endforeach
+<section class="showroom carousel slide carousel-fade" id="mainCarousel" aria-label="კომერციული ტექნიკა">
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img class="showroom-photo opening-photo" src="{{ asset('images/samz.webp') }}" alt="" fetchpriority="high">
+            <div class="container showroom-copy">
+                <span class="overline">პროფესიონალური ტექნიკა</span>
+                <h1>აღჭურვილობა<br>თქვენი ბიზნესისთვის</h1>
+                <p>კომერციული სამზარეულოსა და სავაჭრო სივრცის ტექნიკა ერთ ადგილას.</p>
+                <div class="showroom-links">
+                    <a class="action-link" href="{{ route('products') }}">კატალოგის ნახვა <i class="bi bi-arrow-right"></i></a>
+                    <a class="text-link" href="{{ route('contact') }}">კონსულტაცია <i class="bi bi-arrow-up-right"></i></a>
+                </div>
             </div>
-            @endif
-            <div class="carousel-inner text-start">
-                @foreach($slides as $i => $slide)
-                <div class="carousel-item {{ $i === 0 ? 'active' : '' }} position-relative">
-                    @if($slide->image)
-                        <img src="{{ asset('storage/' . $slide->image) }}"
-                             class="d-block w-100"
-                             alt="{{ $slide->title }}"
-                             {{ $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' }}>
-                    @else
-                        <div class="carousel-placeholder"></div>
-                    @endif
-                    <div class="overlay"></div>
-                    <div class="carousel-caption caption-custom">
-                        @if($i === 0)
-                            <h1 class="slide-title">{{ $slide->title }}</h1>
-                        @else
-                            <h2 class="slide-title">{{ $slide->title }}</h2>
-                        @endif
-                        @if($slide->description)
-                            <p class="slide-description">{{ $slide->description }}</p>
-                        @endif
-                        @if($slide->button_text && $slide->button_url)
-                            <a href="{{ $slide->button_url }}" class="slide-cta-btn">
-                                {{ $slide->button_text }} <i class="bi bi-arrow-right"></i>
-                            </a>
-                        @endif
+        </div>
+        @foreach($slides as $slide)
+            <div class="carousel-item">
+                <img class="showroom-photo" src="{{ $slide->image ? asset('storage/' . $slide->image) : asset('images/kitchen-hero.webp') }}" alt="" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+                <div class="container showroom-copy">
+                    <span class="overline">ICETECH</span>
+                    <h2>{{ $slide->title }}</h2>
+                    @if($slide->description)<p>{{ $slide->description }}</p>@endif
+                    <div class="showroom-links">
+                        <a class="action-link" href="{{ $slide->button_url ?: route('products') }}">
+                            {{ $slide->button_text ?: 'კატალოგის ნახვა' }} <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
-                @endforeach
             </div>
-        </div>
+        @endforeach
     </div>
-</div>
-@endif
+    @if($slides->isNotEmpty())
+        <div class="container showroom-controls">
+            <span data-slide-number>01</span>
+            <div class="showroom-steps">
+                @for($i = 0; $i <= $slides->count(); $i++)
+                    <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="{{ $i }}"
+                        aria-label="სლაიდი {{ $i + 1 }}" aria-current="{{ $i === 0 ? 'true' : 'false' }}"></button>
+                @endfor
+            </div>
+            <span>{{ sprintf('%02d', $slides->count() + 1) }}</span>
+            <button type="button" class="hero-playback" aria-label="ავტომატური გადართვის შეჩერება">
+                <i class="bi bi-pause-fill" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="hero-prev" data-bs-target="#mainCarousel" data-bs-slide="prev" aria-label="წინა სლაიდი"><i class="bi bi-arrow-left"></i></button>
+            <button type="button" class="hero-next" data-bs-target="#mainCarousel" data-bs-slide="next" aria-label="შემდეგი სლაიდი"><i class="bi bi-arrow-right"></i></button>
+        </div>
+    @endif
+</section>
 
-{{-- ===== დანარჩენი კონტენტი — container-ში ===== --}}
 <div class="container home-content-wrap">
-
-<!-- კატეგორიების სლაიდერი -->
-<div class="row mt-4 mb-2">
-    <div class="col-12 section-header">
+<section>
+    <div class="section-header">
         <h2 class="section-title">კატეგორიები</h2>
         <div class="section-controls">
+            <a href="{{ route('products') }}" class="section-more">ყველა პროდუქტი <i class="bi bi-arrow-up-right"></i></a>
             <div class="category-slider-controls">
-                <button class="btn btn-sm slider-ctrl category-control-prev" type="button" aria-label="წინა კატეგორია">
-                    <i class="bi bi-chevron-left"></i>
-                </button>
-                <button class="btn btn-sm slider-ctrl category-control-next" type="button" aria-label="შემდეგი კატეგორია">
-                    <i class="bi bi-chevron-right"></i>
-                </button>
+                <button class="btn slider-ctrl category-control-prev" type="button" aria-label="წინა კატეგორია"><i class="bi bi-chevron-left"></i></button>
+                <button class="btn slider-ctrl category-control-next" type="button" aria-label="შემდეგი კატეგორია"><i class="bi bi-chevron-right"></i></button>
             </div>
         </div>
     </div>
-</div>
-
-<div class="row">
-    <div class="col-12">
-        <div class="category-slider-container">
-            <div class="category-slider">
-                @foreach(\App\Models\Category::whereNotNull('slug')->get() as $category)
-                    <div class="category-slide">
-                        <a href="{{ route('category.products', $category->slug) }}" class="text-decoration-none category-link">
-                            <div class="category-card">
-                                <div class="category-image-wrapper">
-                                    <div class="category-image-container">
-                                        @if($category->image)
-                                            <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}" class="category-image" loading="lazy">
-                                        @else
-                                            <img src="{{ asset('default-category.png') }}" alt="Default Image" class="category-image" loading="lazy">
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="category-content">
-                                    <h3 class="category-title">{{ $category->name }}</h3>
-                                    <div class="view-more">
-                                        <span>ნახვა</span>
-                                        <i class="bi bi-arrow-right"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                @endforeach
-            </div>
+    <div class="category-slider-container">
+        <div class="category-slider">
+            @foreach($storeCategories as $category)
+                <div class="category-slide">
+                    <a class="department" href="{{ route('category.products', $category->slug) }}">
+                        <span class="department-photo" aria-hidden="true">
+                            @if($category->image)
+                                <img src="{{ asset('storage/' . $category->image) }}" alt="" loading="lazy">
+                            @else
+                                <i class="bi bi-box-seam"></i>
+                            @endif
+                        </span>
+                        <h3>{{ $category->name }}</h3>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            @endforeach
         </div>
     </div>
-</div>
+</section>
 
+@include('partials.product-slider', [
+    'variant' => 'popular',
+    'heading' => 'პოპულარული',
+    'allUrl' => route('products'),
+    'items' => \App\Models\Product::whereNotNull('slug')->orderBy('views_count', 'desc')->take(8)->get(),
+])
 
-<!-- პოპულარული პროდუქტები -->
-<div class="row mt-5">
-    <div class="col-12 section-header">
-        <h2 class="section-title">პოპულარული</h2>
-        <div class="section-controls">
-            <a href="{{ route('products') }}" class="btn btn-sm btn-custom">ყველა</a>
-            <div class="popular-slider-controls">
-                <button class="btn btn-sm slider-ctrl popular-control-prev" type="button" aria-label="წინა პოპულარული პროდუქტი">
-                    <i class="bi bi-chevron-left"></i>
-                </button>
-                <button class="btn btn-sm slider-ctrl popular-control-next" type="button" aria-label="შემდეგი პოპულარული პროდუქტი">
-                    <i class="bi bi-chevron-right"></i>
-                </button>
-            </div>
-        </div>
+<aside class="project-help">
+    <img src="{{ asset('images/kitchen-hero.webp') }}" alt="" loading="lazy">
+    <div>
+        <span class="overline">კონსულტაცია</span>
+        <h2>გეგმავთ სამზარეულოს მოწყობას?</h2>
+        <p>დაგეხმარებით თქვენი სივრცისა და ბიუჯეტის შესაბამისი ტექნიკის შერჩევაში.</p>
+        <a href="{{ route('contact') }}" class="text-link">დაგვიკავშირდით <i class="bi bi-arrow-right"></i></a>
     </div>
-</div>
+</aside>
 
-<div class="row">
-    <div class="col-12">
-        <div class="popular-slider-container">
-            <div class="popular-slider">
-                @foreach(\App\Models\Product::whereNotNull('slug')->orderBy('views_count', 'desc')->take(8)->get() as $product)
-                    @php
-                        $countryCode = strtolower($product->supplier_country);
-                        $conditionMap = [
-                            'new'      => ['bg-success',        'ახალი',    'bi-star-fill'],
-                            'like_new' => ['bg-info text-dark', 'ახალივით', 'bi-star-half'],
-                            'used'     => ['bg-secondary',      'მეორადი',  'bi-tag-fill'],
-                        ];
-                        [$conditionClass, $conditionText, $conditionIcon] =
-                            $conditionMap[$product->condition] ?? ['bg-secondary', 'მეორადი', 'bi-tag-fill'];
-                    @endphp
-                    <div class="popular-slide">
-                        <a href="{{ route('products.show', $product->slug) }}"
-                           class="product-card card h-100 shadow-sm">
+@include('partials.product-slider', [
+    'variant' => 'newest',
+    'heading' => 'ბოლოს დამატებული',
+    'allUrl' => route('products'),
+    'items' => \App\Models\Product::whereNotNull('slug')->orderBy('created_at', 'desc')->take(8)->get(),
+])
 
-                            <div class="product-image-box">
-                                <span class="badge {{ $conditionClass }} condition-badge shadow-sm">
-                                    <i class="bi {{ $conditionIcon }} me-1"></i>{{ $conditionText }}
-                                </span>
-                                <img
-                                    src="{{ $product->image ? asset('storage/' . $product->image) : asset('default-product.png') }}"
-                                    alt="{{ $product->name }}"
-                                    class="product-card-image"
-                                    loading="lazy"
-                                    width="300" height="300"
-                                >
-                            </div>
-
-                            <div class="product-card-info">
-                                <div class="product-card-country">
-                                    <img src="https://flagcdn.com/w40/{{ $countryCode }}.png" alt="{{ $countryCode }}" loading="lazy" width="20" height="15">
-                                    <span>{{ strtoupper($product->supplier_country) }}</span>
+<section class="home-reviews">
+    <h2 class="section-title">მომხმარებელთა შეფასებები</h2>
+    <div class="reviews-slider-container">
+        <div class="reviews-slider">
+            @foreach(\App\Models\Review::where('is_approved', true)->whereNull('product_id')->orderBy('created_at', 'desc')->take(10)->get() as $review)
+                <div class="reviews-slide">
+                    <div class="review-card">
+                        {{-- ვარსკვლავები ზევით --}}
+                        <div class="review-rating">
+                            @for($i = 1; $i <= 5; $i++)
+                                <i class="bi {{ $i <= $review->rating ? 'bi-star-fill' : 'bi-star' }}"></i>
+                            @endfor
+                        </div>
+                        {{-- ტექსტი --}}
+                        <div class="review-content">
+                            <p>{{ $review->content }}</p>
+                        </div>
+                        {{-- ავტორი ქვევით --}}
+                        <div class="review-header">
+                            <div class="review-author">
+                                <div class="review-author-icon-wrapper">
+                                    <i class="bi bi-person-fill"></i>
                                 </div>
-                                <h3 class="product-card-title">{{ $product->name }}</h3>
-                                <div class="product-card-footer">
-                                    <p class="product-card-price">₾ {{ number_format($product->price, 2) }}</p>
-                                    <i class="bi bi-arrow-right-circle-fill product-card-arrow"></i>
+                                <div class="review-author-info">
+                                    <h3 class="review-author-name">{{ $review->author_name }}</h3>
                                 </div>
                             </div>
-
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ბოლოს დამატებული პროდუქტები -->
-<div class="row mt-5">
-    <div class="col-12 section-header">
-        <h2 class="section-title">ბოლოს დამატებული</h2>
-        <div class="section-controls">
-            <a href="{{ route('products') }}" class="btn btn-sm btn-custom">ყველა</a>
-            <div class="newest-slider-controls">
-                <button class="btn btn-sm slider-ctrl newest-control-prev" type="button" aria-label="წინა დამატებული პროდუქტი">
-                    <i class="bi bi-chevron-left"></i>
-                </button>
-                <button class="btn btn-sm slider-ctrl newest-control-next" type="button" aria-label="შემდეგი დამატებული პროდუქტი">
-                    <i class="bi bi-chevron-right"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-12">
-        <div class="newest-slider-container">
-            <div class="newest-slider">
-                @foreach(\App\Models\Product::whereNotNull('slug')->orderBy('created_at', 'desc')->take(8)->get() as $product)
-                    @php
-                        $countryCode = strtolower($product->supplier_country);
-                        $conditionMap = [
-                            'new'      => ['bg-success',        'ახალი',    'bi-star-fill'],
-                            'like_new' => ['bg-info text-dark', 'ახალივით', 'bi-star-half'],
-                            'used'     => ['bg-secondary',      'მეორადი',  'bi-tag-fill'],
-                        ];
-                        [$conditionClass, $conditionText, $conditionIcon] =
-                            $conditionMap[$product->condition] ?? ['bg-secondary', 'მეორადი', 'bi-tag-fill'];
-                    @endphp
-                    <div class="newest-slide">
-                        <a href="{{ route('products.show', $product->slug) }}"
-                           class="product-card card h-100 shadow-sm">
-
-                            <div class="product-image-box">
-                                <span class="badge {{ $conditionClass }} condition-badge shadow-sm">
-                                    <i class="bi {{ $conditionIcon }} me-1"></i>{{ $conditionText }}
-                                </span>
-                                <img
-                                    src="{{ $product->image ? asset('storage/' . $product->image) : asset('default-product.png') }}"
-                                    alt="{{ $product->name }}"
-                                    class="product-card-image"
-                                    loading="lazy"
-                                    width="300" height="300"
-                                >
-                            </div>
-
-                            <div class="product-card-info">
-                                <div class="product-card-country">
-                                    <img src="https://flagcdn.com/w40/{{ $countryCode }}.png" alt="{{ $countryCode }}" loading="lazy" width="20" height="15">
-                                    <span>{{ strtoupper($product->supplier_country) }}</span>
-                                </div>
-                                <h3 class="product-card-title">{{ $product->name }}</h3>
-                                <div class="product-card-footer">
-                                    <p class="product-card-price">₾ {{ number_format($product->price, 2) }}</p>
-                                    <i class="bi bi-arrow-right-circle-fill product-card-arrow"></i>
-                                </div>
-                            </div>
-
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row mt-5">
-    <div class="col-12 section-header">
-        <h2 class="section-title">მომხმარებელთა შეფასებები</h2>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-12">
-        <div class="reviews-slider-container">
-            <div class="reviews-slider">
-                @foreach(\App\Models\Review::where('is_approved', true)->whereNull('product_id')->orderBy('created_at', 'desc')->take(10)->get() as $review)
-                    <div class="reviews-slide">
-                        <div class="review-card">
-                            {{-- ვარსკვლავები ზევით --}}
-                            <div class="review-rating">
-                                @for($i = 1; $i <= 5; $i++)
-                                    <i class="bi {{ $i <= $review->rating ? 'bi-star-fill' : 'bi-star' }}"></i>
-                                @endfor
-                            </div>
-                            {{-- ტექსტი --}}
-                            <div class="review-content">
-                                <p>{{ $review->content }}</p>
-                            </div>
-                            {{-- ავტორი ქვევით --}}
-                            <div class="review-header">
-                                <div class="review-author">
-                                    <div class="review-author-icon-wrapper">
-                                        <i class="bi bi-person-fill"></i>
-                                    </div>
-                                    <div class="review-author-info">
-                                        <h3 class="review-author-name">{{ $review->author_name }}</h3>
-                                    </div>
-                                </div>
-                                <div class="review-date">
-                                    {{ \Carbon\Carbon::parse($review->created_at)->format('d.m.Y') }}
-                                </div>
+                            <div class="review-date">
+                                {{ \Carbon\Carbon::parse($review->created_at)->format('d.m.Y') }}
                             </div>
                         </div>
                     </div>
-                @endforeach
-            </div>
+                </div>
+            @endforeach
         </div>
     </div>
-</div>
+    <button class="btn btn-primary review-toggle-btn" type="button" data-bs-toggle="modal" data-bs-target="#reviewModal">
+        <i class="bi bi-star-fill me-2"></i>დატოვეთ შეფასება
+    </button>
+</section>
 
 <!-- პროფესიონალური რჩევები -->
-<div class="blog-section container">
-    <div class="row">
-        <div class="col-12 section-header mb-4">
-            <h2 class="section-title">პროფესიონალური რჩევები</h2>
-            <a href="{{ route('blog.index') }}" class="btn btn-sm btn-custom">ყველა</a>
-        </div>
+<section class="blog-section">
+    <div class="section-header">
+        <h2 class="section-title">პროფესიონალური რჩევები</h2>
+        <a href="{{ route('blog.index') }}" class="section-more blog-more">ყველა <i class="bi bi-arrow-up-right"></i></a>
     </div>
     <div class="blog-slider-container">
         <div class="blog-slider">
@@ -335,40 +189,30 @@
             @endforelse
         </div>
     </div>
-</div>
+</section>
 
 <!-- ბრენდების სლაიდერი -->
-<div class="row">
-    <div class="col-12">
-        <div class="brands-slider-container">
-            <div class="brands-slider">
-                <div class="brands-track">
-                    <div class="brand-slide"><img src="/images/brands/images.jpg" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/oven.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/ciq.png" alt="CIQ" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/ai.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/no.webp" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/k.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/aht.png" alt="AHT" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/images.jpg" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/oven.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/ciq.png" alt="CIQ" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/ai.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/no.webp" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/k.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
-                    <div class="brand-slide"><img src="/images/brands/aht.png" alt="AHT" class="brand-logo" loading="lazy"></div>
-                </div>
-            </div>
+<div class="brands-slider-container">
+    <div class="brands-slider">
+        <div class="brands-track">
+            <div class="brand-slide"><img src="/images/brands/images.jpg" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/oven.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/ciq.png" alt="CIQ" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/ai.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/no.webp" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/k.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/aht.png" alt="AHT" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/images.jpg" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/oven.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/ciq.png" alt="CIQ" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/ai.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/no.webp" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/k.png" alt="პარტნიორი ბრენდი" class="brand-logo" loading="lazy"></div>
+            <div class="brand-slide"><img src="/images/brands/aht.png" alt="AHT" class="brand-logo" loading="lazy"></div>
         </div>
     </div>
 </div>
-
-{{-- შეფასების ღილაკი --}}
-<div class="review-form-container mt-5">
-    <button class="btn btn-primary review-toggle-btn" type="button" data-bs-toggle="modal" data-bs-target="#reviewModal">
-        <i class="bi bi-star-fill me-2"></i>დატოვეთ შეფასება
-    </button>
-</div>
+</div>{{-- .home-content-wrap --}}
 
 {{-- შეფასების Modal --}}
 <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
@@ -496,6 +340,3 @@ document.getElementById('reviewModal')?.addEventListener('hidden.bs.modal', func
     document.querySelectorAll('#reviewAjaxForm .form-control').forEach(el => el.classList.remove('is-invalid'));
 });
 </script>
-
-{{-- container დახურვა --}}
-</div>{{-- .home-content-wrap --}}

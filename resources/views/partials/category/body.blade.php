@@ -1,4 +1,4 @@
-<div class="col-12">
+<div class="col-12 catalog-layout">
     
     @php
         $absMin = 0; 
@@ -14,6 +14,7 @@
 
     {{-- 1. დესკტოპის ფილტრი --}}
     <div class="filter-bar-desktop d-none d-lg-block">
+                <h2><i class="bi bi-sliders2"></i> ფილტრები</h2>
         <form method="GET" action="{{ route('category.products', $category->slug) }}" class="row g-3 align-items-end">
             
             <div class="col-md-2">
@@ -71,7 +72,7 @@
 
             <div class="col-md-1 d-flex gap-2 pb-1">
                 <button type="submit" class="btn btn-custom w-100 fw-bold rounded-3" title="ძიება">
-                    <i class="bi bi-search"></i>
+                    გაფილტვრა
                 </button>
                 @if(request()->hasAny(['min_price', 'max_price', 'condition', 'country', 'sub_type']))
                     <a href="{{ route('category.products', $category->slug) }}" class="btn btn-light text-danger w-100 fw-bold rounded-3 border" title="გასუფთავება">
@@ -113,64 +114,8 @@
     @else
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3 products-wrapper view-grid" id="productsContainer">
             @foreach($products as $product)
-                @php
-                    $countryCode = strtolower($product->supplier_country);
-                    $conditionMap = [
-                        'new'      => ['bg-success',        'ახალი',    'bi-star-fill'],
-                        'like_new' => ['bg-info text-dark', 'ახალივით', 'bi-star-half'],
-                        'used'     => ['bg-secondary',      'მეორადი',  'bi-tag-fill'],
-                    ];
-                    [$conditionClass, $conditionText, $conditionIcon] =
-                        $conditionMap[$product->condition] ?? ['bg-secondary', 'მეორადი', 'bi-tag-fill'];
-                @endphp
-
                 <div class="col product-col">
-                    <a href="{{ route('products.show', $product->slug) }}"
-                       class="product-card card h-100 shadow-sm">
-
-                        {{-- სურათი + badge --}}
-                        <div class="product-image-box">
-                            <span class="badge {{ $conditionClass }} condition-badge shadow-sm">
-                                <i class="bi {{ $conditionIcon }} me-1"></i>{{ $conditionText }}
-                            </span>
-                            <button class="btn-compare"
-                                onclick="event.preventDefault(); compareToggle(this)"
-                                data-id="{{ $product->id }}"
-                                data-slug="{{ $product->slug }}"
-                                data-name="{{ $product->name }}"
-                                data-image="{{ $product->image ? asset('storage/'.$product->image) : asset('default-product.png') }}"
-                                data-price="{{ number_format($product->price, 2) }}"
-                                title="შედარებაში დამატება">
-                                <i class="bi bi-arrow-left-right"></i>
-                            </button>
-                            <img
-                                src="{{ $product->image ? asset('storage/' . $product->image) : asset('default-product.png') }}"
-                                alt="{{ $product->name }}"
-                                class="product-card-image"
-                                loading="lazy"
-                            >
-                        </div>
-
-                        {{-- ინფო --}}
-                        <div class="product-card-info">
-
-                            {{-- ქვეყნის დროშა --}}
-                            <div class="product-card-country">
-                                <img src="https://flagcdn.com/w40/{{ $countryCode }}.png" alt="{{ $countryCode }}">
-                                <span>{{ strtoupper($product->supplier_country) }}</span>
-                            </div>
-
-                            {{-- სათაური --}}
-                            <h5 class="product-card-title">{{ $product->name }}</h5>
-
-                            {{-- ფასი + ისარი --}}
-                            <div class="product-card-footer">
-                                <p class="product-card-price">₾ {{ number_format($product->price, 2) }}</p>
-                                <i class="bi bi-arrow-right-circle-fill product-card-arrow"></i>
-                            </div>
-
-                        </div>
-                    </a>
+                    @include('partials.product-card')
                 </div>
             @endforeach
         </div>

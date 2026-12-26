@@ -13,7 +13,7 @@
     ['label' => 'შედარება',  'url' => ''],
 ]])
 
-<div class="py-3 pb-5">
+<div class="pb-5">
 
     <div class="cmp-page-header">
         <h1 class="compare-page-title mb-0">შედარება</h1>
@@ -28,7 +28,7 @@
         <div class="compare-empty">
             <i class="bi bi-arrow-left-right"></i>
             <h4>შედარებისთვის პროდუქტები არ არის არჩეული</h4>
-            <p class="text-muted">გადადით პროდუქციის გვერდზე და ქარდებზე დააჭირეთ შედარების ღილაკს</p>
+            <p class="text-muted">კატალოგში აირჩიეთ მაქსიმუმ ოთხი პროდუქტი შედარების ღილაკით.</p>
             <a href="{{ route('products') }}" class="btn-cmp-empty">
                 <i class="bi bi-grid me-1"></i>პროდუქციაზე გადასვლა
             </a>
@@ -36,12 +36,6 @@
     @else
 
     @php
-        $conditionMap = [
-            'new'      => ['bg-success',        'ახალი'],
-            'like_new' => ['bg-info text-dark',  'ახალივით'],
-            'used'     => ['bg-secondary',       'მეორადი'],
-        ];
-
         $allFeatures = collect();
         foreach ($products as $product) {
             if (!$product->features_text) continue;
@@ -92,7 +86,7 @@
 
             {{-- სექციის სათაური --}}
             <div class="compare-section-title">
-                <i class="bi bi-info-circle me-2"></i>ძირითადი ინფო
+                <i class="bi bi-info-circle me-2"></i>ძირითადი ინფორმაცია
             </div>
 
             {{-- კატეგორია --}}
@@ -111,9 +105,8 @@
             <div class="compare-row">
                 <div class="compare-label-col">მდგომარეობა</div>
                 @foreach($products as $product)
-                @php [$condClass, $condText] = $conditionMap[$product->condition] ?? ['bg-secondary','მეორადი']; @endphp
                 <div class="compare-product-col">
-                    <span class="badge {{ $condClass }} rounded-pill">{{ $condText }}</span>
+                    @include('partials.condition-badge', ['condition' => $product->condition])
                 </div>
                 @endforeach
             </div>

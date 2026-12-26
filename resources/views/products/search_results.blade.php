@@ -6,7 +6,7 @@
         ['label' => 'ძიება: ' . $query, 'url' => '']
     ]])
 
-    <div class="py-3">
+    <div class="pb-3">
         <div class="row g-4">
             @include('partials.search.body')
         </div>

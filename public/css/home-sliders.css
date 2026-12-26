@@ -1,317 +1,7 @@
-/* ===================================================================
-   მთავარი სტილების ფაილი
-   -------------------------------------------------------------------
-   01. მთავარი სლაიდერი
-   02. კატეგორიების სლაიდერი
-   03. პოპულარული / ბოლოს დამატებული პროდუქტების სლაიდერი
-   04. პროდუქტის ქარდი (similar-product-card სტილი)
-   05. შეფასების ფორმა
-   06. შეფასებების სლაიდერი
-   07. ბრენდების სლაიდერი
-   08. ბლოგის სექცია
-   09. ზოგადი და დამხმარე სტილები
-==================================================================== */
-
-/* ===================================================================
-   01. Hero Carousel — full-width wrapper
-==================================================================== */
-.hero-carousel-wrap {
-    width: 100%;
-    margin-bottom: 0;
-    padding: 0 0 8px 0;
-}
-
-/* ლამაზი ჩარჩო გმირის ბანერისთვის */
-.hero-carousel-frame {
-    border-radius: 0;
-    overflow: hidden;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 164, 189, 0.10);
-    position: relative;
-    background: #0f172a;
-}
-
-@media (max-width: 768px) {
-    .hero-carousel-frame {
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-    }
-}
-
-.home-content-wrap {
-    padding-top: 20px;
-}
-
-/* ===================================================================
-   01. მთავარი სლაიდერის სტილები
-==================================================================== */
-#mainCarousel {
-    border-radius: 0;
-    overflow: hidden;
-    width: 100%;
-    position: relative;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    transform: translateZ(0);
-}
-
-.carousel-placeholder {
-    width: 100%;
-    height: 65vh;
-    max-height: 550px;
-    background: linear-gradient(135deg, #1a365d, #00a4bd);
-}
-
-.carousel-item {
-    position: relative;
-    height: 65vh;
-    max-height: 550px;
-    overflow: hidden;
-}
-
-.carousel-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
-
-.carousel-item.active img {
-    animation: kenBurnsEffect 20s infinite alternate ease-in-out;
-}
-
-.overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(rgba(0,0,0,0) 30%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.7) 100%);
-    z-index: 1;
-    pointer-events: none;
-    transition: background-color 0.4s ease;
-}
-
-.overlay::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 149, 189, 0.15);
-    opacity: 0;
-    transition: opacity 0.4s ease;
-}
-
-.carousel-item:hover .overlay::before {
-    opacity: 0;
-}
-
-.caption-custom {
-    position: absolute;
-    bottom: 15%;
-    left: 10%;
-    width: 50%;
-    color: white;
-    z-index: 2;
-    text-align: left;
-}
-
-.slide-title,
-.slide-description {
-    opacity: 0;
-    filter: blur(5px);
-    transform: translateY(30px);
-    transition: opacity 0.8s ease-out, transform 0.8s ease-out, filter 0.8s ease-out;
-}
-
-.carousel-item.active .slide-title {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-    transition-delay: 0.3s;
-}
-
-.carousel-item.active .slide-description {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-    transition-delay: 0.5s;
-}
-
-.slide-title {
-    font-size: 2.8rem;
-    font-weight: normal;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-    -webkit-font-smoothing: antialiased;
-    position: relative;
-}
-
-.slide-title::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 3px;
-    background-color: #00a4bd;
-    transition: width 0.7s ease-out;
-    transition-delay: 0.7s;
-}
-
-.carousel-item.active .slide-title::after {
-    width: 60%;
-}
-
-.slide-description {
-    font-size: 1.4rem;
-    margin-bottom: 1.5rem;
-    line-height: 1.5;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
-    -webkit-font-smoothing: antialiased;
-}
-
-.slide-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 28px;
-    background: #00a4bd;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 600;
-    border-radius: 50px;
-    text-decoration: none;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out, background 0.3s ease, box-shadow 0.3s ease;
-    transition-delay: 0.7s;
-    box-shadow: 0 4px 15px rgba(0, 164, 189, 0.4);
-}
-
-.carousel-item.active .slide-cta-btn {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.slide-cta-btn:hover {
-    background: #0090a8;
-    color: #fff;
-    box-shadow: 0 6px 20px rgba(0, 164, 189, 0.6);
-    transform: translateY(-2px);
-}
-
-@media (max-width: 768px) {
-    .carousel-item { height: 52vw; max-height: 380px; }
-    .carousel-placeholder { height: 52vw; max-height: 380px; }
-    .caption-custom { bottom: 14%; left: 6%; width: 88%; }
-    .slide-title { font-size: 1.7rem; margin-bottom: 0.8rem; padding-bottom: 0.6rem; }
-    .slide-description { font-size: 1rem; margin-bottom: 1rem; }
-    .slide-cta-btn { font-size: 0.82rem; padding: 8px 18px; gap: 6px; }
-}
-
-@media (max-width: 576px) {
-    .carousel-item { height: 58vw; max-height: 320px; }
-    .carousel-placeholder { height: 58vw; max-height: 320px; }
-    .caption-custom { bottom: 14%; left: 5%; width: 90%; }
-    .slide-title { font-size: 1.35rem; margin-bottom: 0.6rem; padding-bottom: 0.5rem; }
-    .slide-description { font-size: 0.88rem; margin-bottom: 0.8rem; }
-    .slide-cta-btn { font-size: 0.78rem; padding: 7px 15px; gap: 5px; transition-delay: 0.4s; }
-}
-
-@media (max-width: 480px) {
-    .carousel-item { height: 62vw; max-height: 280px; }
-    .carousel-placeholder { height: 62vw; max-height: 280px; }
-    .caption-custom { bottom: 16%; left: 5%; width: 92%; }
-    .slide-title { font-size: 1.15rem; margin-bottom: 0.5rem; padding-bottom: 0.4rem; }
-    .slide-description { display: none; }
-    .slide-cta-btn { font-size: 0.75rem; padding: 6px 14px; border-radius: 40px; transition-delay: 0.3s; }
-    .hero-indicators { bottom: 10px !important; }
-    .hero-indicators [data-bs-target] { width: 20px; height: 5px; }
-    .hero-indicators .active { width: 38px; }
-}
-
-/* Bootstrap carousel slide სიჩქარე */
-#mainCarousel .carousel-item {
-    transition: transform 0.4s ease-in-out !important;
-}
-
-/* პაგინაციის წერტილები */
-.hero-indicators {
-    bottom: 18px !important;
-    gap: 6px;
-    margin: 0;
-    justify-content: center;
-}
-
-.hero-indicators [data-bs-target] {
-    width: 28px;
-    height: 6px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.45);
-    border: none;
-    opacity: 1;
-    transition: width 0.35s ease, background 0.35s ease;
-    flex-shrink: 0;
-    padding: 0;
-    margin: 0;
-}
-
-.hero-indicators .active {
-    width: 52px;
-    background: #00a4bd;
-}
-
-@keyframes kenBurnsEffect {
-    0%   { transform: scale(1.0) translate(0, 0); }
-    100% { transform: scale(1.1) translate(-1%, 1%); }
-}
-
-/* მთავარი სლაიდერი - რესპონსიული */
-@media (max-width: 1200px) {
-    .carousel-item     { height: 55vh; }
-    .slide-title       { font-size: 2.2rem; }
-    .slide-description { font-size: 1.2rem; }
-    .caption-custom    { width: 60%; }
-}
-@media (max-width: 992px) {
-    .carousel-item  { height: 45vh; }
-    .caption-custom { width: 72%; }
-}
-@media (max-width: 768px) {
-    .carousel-item     { height: 52vw; min-height: 220px; max-height: 380px; }
-    .caption-custom    { width: 82%; left: 9%; bottom: 14%; }
-    .slide-title       { font-size: 1.7rem; margin-bottom: 0.4rem; padding-bottom: 0.6rem; }
-    .slide-description { font-size: 0.95rem; margin-bottom: 0.8rem; line-height: 1.4; }
-    .overlay           { background: linear-gradient(rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.75) 100%); }
-}
-@media (max-width: 576px) {
-    .carousel-item     { height: 56vw; min-height: 200px; max-height: 320px; }
-    .caption-custom    { width: 86%; left: 7%; bottom: 12%; }
-    .slide-title       { font-size: 1.35rem; margin-bottom: 0.3rem; padding-bottom: 0.5rem; }
-    .slide-description { display: none; }
-    .carousel-control-prev, .carousel-control-next { width: 10%; }
-}
-@media (max-width: 480px) {
-    .carousel-item  { height: 60vw; min-height: 180px; max-height: 280px; }
-    .caption-custom { bottom: 10%; }
-    .slide-title    { font-size: 1.2rem; }
-    #mainCarousel   { border-radius: 8px; }
-}
-@media (max-width: 380px) {
-    .slide-title    { font-size: 1.05rem; }
-    .caption-custom { bottom: 8%; width: 90%; left: 5%; }
-}
-
-/* ===================================================================
-   02. კატეგორიების სლაიდერი
-==================================================================== */
 .category-slider-container {
     position: relative;
     width: 100%;
     overflow: hidden;
-    margin-top: 0.8rem;
     transform: translate3d(0, 0, 0);
 }
 
@@ -327,7 +17,8 @@
     width: 20%;
     padding: 0 10px;
     box-sizing: border-box;
-    height: 100%;
+    display: flex;
+    container-type: inline-size;
 }
 
 .category-slider-controls {
@@ -335,177 +26,6 @@
     align-items: center;
 }
 
-
-.category-link {
-    display: block;
-    color: inherit;
-    height: 100%;
-}
-
-.category-card {
-    display: flex;
-    flex-direction: column;
-    background: #ffffff;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    height: 100%;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    transform: translateZ(0);
-}
-
-.category-image-wrapper {
-    position: relative;
-    width: 100%;
-    padding-top: 70%;
-    overflow: hidden;
-    background: linear-gradient(45deg, #f7f9fc, #ffffff);
-    flex-shrink: 0;
-}
-
-.category-image-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 15px;
-}
-
-.category-image {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
-.category-content {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-    justify-content: space-between;
-    border-top: 1px solid rgba(0, 0, 0, 0.05);
-    height: 90px;
-    transition: all 0.5s ease;
-}
-
-.category-title {
-    margin: 0 0 4px 0;
-    font-size: 16px;
-    font-weight: normal;
-    color: #1a365d;
-    text-align: center;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    line-height: 1.3;
-    min-height: 42px;
-    height: 42px;
-}
-
-.category-card .view-more {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: auto;
-    padding-top: 6px;
-    border-top: 1px solid rgba(0, 0, 0, 0.05);
-    height: 24px;
-}
-
-.category-card .view-more span,
-.category-card .view-more i {
-    color: #00a4bd;
-    font-size: 14px;
-    font-weight: normal;
-}
-
-/* კატეგორიები - რესპონსიული (JS getSPV()-ს შესაბამისი) */
-@media (max-width: 1199px) {
-    .category-slide   { width: 25%; }                              /* JS: 4 */
-    .category-title   { font-size: 15px; }
-}
-@media (max-width: 991px) {
-    .category-slide   { width: 33.333%; }                         /* JS: 3 */
-    .category-image-wrapper { padding-top: 75%; }
-    .category-content { padding: 12px; }
-    .category-title   { font-size: 14px; }
-}
-@media (max-width: 767px) {
-    .category-slide   { width: 50%; }                             /* JS: 2 */
-    .category-image-wrapper { padding-top: 70%; }
-    .category-content { padding: 10px 8px; }
-    .category-title   { font-size: 14px; }
-    .category-card .view-more span, .category-card .view-more i { font-size: 13px; }
-}
-@media (max-width: 480px) {
-    .category-slider  { margin: 0 -5px; }
-    .category-slide   { padding: 0 5px; }
-    .category-card    { border-radius: 10px; }
-    .category-image-wrapper { padding-top: 65%; }
-    .category-image-container { padding: 10px; }
-    .category-title   { font-size: 13px; }
-}
-@media (max-width: 359px) {
-    .category-title   { font-size: 12px; }
-    .category-content { padding: 6px 5px; }
-    .category-card .view-more span, .category-card .view-more i { font-size: 11px; }
-}
-
-/* ===================================================================
-   03. პოპულარული / ბოლოს დამატებული — სლაიდერის კონტეინერები
-==================================================================== */
-.popular-slider-container,
-.newest-slider-container {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    margin-top: 0.8rem;
-    transform: translate3d(0, 0, 0);
-}
-
-.popular-slider,
-.newest-slider {
-    display: flex;
-    transition: transform 0.5s ease;
-    margin: 0 -10px;
-    backface-visibility: hidden;
-}
-
-.popular-slide,
-.newest-slide {
-    flex: 0 0 auto;
-    width: 20%;
-    padding: 0 10px;
-    box-sizing: border-box;
-}
-
-.popular-slider-controls,
-.newest-slider-controls {
-    display: flex;
-    align-items: center;
-}
-
-
-/* სლაიდერი - რესპონსიული (JS getSPV()-ს შესაბამისი) */
-@media (max-width: 1199px) {
-    .popular-slide, .newest-slide { width: 25%; }      /* JS: 4 */
-}
-@media (max-width: 991px) {
-    .popular-slide, .newest-slide { width: 33.333%; }  /* JS: 3 */
-}
-@media (max-width: 767px) {
-    .popular-slide, .newest-slide { width: 50%; }      /* JS: 2 */
-}
-@media (max-width: 480px) {
-    .popular-slider, .newest-slider { margin: 0 -5px; }
-    .popular-slide,  .newest-slide  { padding: 0 5px; }
-}
 
 /* ===================================================================
    04. პროდუქტის ქარდი — similar-product-card სტილი
@@ -542,19 +62,6 @@
     overflow: hidden;
     flex-shrink: 0;
     position: relative;
-}
-
-/* Condition badge */
-.home-condition-badge {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 2;
-    font-size: 0.7rem;
-    padding: 0.35em 0.65em;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    border-radius: 6px;
 }
 
 /* სურათი */
@@ -660,7 +167,6 @@
     .home-product-title         { font-size: 0.82rem; min-height: 2.6em; }
     .home-product-price         { font-size: 0.9rem; }
     .home-product-arrow         { font-size: 1rem; }
-    .home-condition-badge       { font-size: 0.62rem; top: 6px; left: 6px; padding: 0.25em 0.5em; }
 }
 @media (max-width: 480px) {
     .home-product-info          { padding: 8px; }
@@ -673,11 +179,6 @@
 /* ===================================================================
    05. შეფასების ფორმა
 ==================================================================== */
-.review-form-container {
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
-}
-
 .review-toggle-btn {
     background: linear-gradient(135deg, #00a4bd, #0090a8);
     border: none;
@@ -933,7 +434,6 @@
     position: relative;
     width: 100%;
     overflow: hidden;
-    margin-top: 0.8rem;
     transform: translate3d(0, 0, 0);
 }
 
@@ -948,7 +448,7 @@
 
 .reviews-slide {
     flex: 0 0 auto;
-    width: 33.333%;
+    width: calc(100% / 3);
     padding: 0 10px;
     box-sizing: border-box;
     display: flex;
@@ -1063,19 +563,17 @@
 
 /* შეფასებები - რესპონსიული */
 @media (max-width: 1200px) {
-    .reviews-slide { width: 33.333%; }
     .review-card   { padding: 14px; }
     .review-author-icon-wrapper { width: 45px; height: 45px; }
     .review-author-icon-wrapper .bi-person-fill { font-size: 24px; }
     .review-author-name { font-size: 15px; }
 }
-@media (max-width: 992px) {
+@media (max-width: 991.98px) {
     .reviews-slide { width: 50%; }
     .review-card   { padding: 12px; }
-    .review-header { margin-bottom: 12px; padding-bottom: 10px; }
     .review-content { font-size: 14px; }
 }
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     .reviews-slide { width: 100%; }
     .review-author-icon-wrapper { width: 40px; height: 40px; }
     .review-author-icon-wrapper .bi-person-fill { font-size: 22px; }
@@ -1095,7 +593,6 @@
 }
 @media (max-width: 480px) {
     .review-card    { padding: 10px; }
-    .review-header  { margin-bottom: 12px; padding-bottom: 10px; }
     .review-content { font-size: 16px; line-height: 1.6; margin-bottom: 5px; }
 }
 @media (max-width: 359px) {
@@ -1110,7 +607,6 @@
 .brands-slider-container {
     width: 100%;
     overflow: hidden;
-    padding: 20px 0;
     background-color: #ffffff;
     border-radius: 8px;
 }
@@ -1166,10 +662,6 @@
 /* ===================================================================
    08. ბლოგის სექცია
 ==================================================================== */
-.blog-section {
-    padding: 50px 0;
-}
-
 .blog-slider-container {
     position: relative;
     overflow: hidden;
@@ -1178,9 +670,11 @@
     padding: 0;
 }
 
+.blog-section .blog-more { display: inline-flex; align-items: center; margin-right: 0; }
 .blog-slider {
+    --article-gap: 20px;
     display: flex;
-    width: 100%;
+    width: calc(100% + var(--article-gap));
     cursor: grab;
     user-select: none;
     margin: 0;
@@ -1192,9 +686,9 @@
 }
 
 .blog-slider-item {
-    padding: 0;
+    padding-right: var(--article-gap);
     box-sizing: border-box;
-    flex-shrink: 0;
+    flex: 1 0 auto;
     width: 100%;
 }
 
@@ -1207,7 +701,7 @@
     display: flex;
     flex-direction: column;
     background-color: #fff;
-    margin: 0 5px;
+    margin: 0;
 }
 
 .blog-card:hover {
@@ -1272,8 +766,6 @@
     font-size: 14px;
 }
 
-.blog-slider-item:first-child .blog-card { margin-left: 0; }
-.blog-slider-item:last-child .blog-card  { margin-right: 0; }
 
 /* ბლოგი - რესპონსიული */
 @media (min-width: 576px) {
@@ -1350,9 +842,7 @@
 }
 
 /* ძველი slider-controls-ები გაამარტივეთ */
-.category-slider-controls,
-.popular-slider-controls,
-.newest-slider-controls {
+.category-slider-controls {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -1392,17 +882,17 @@
     -webkit-tap-highlight-color: transparent;
 }
 
-.carousel-item, .category-slider, .popular-slider, .newest-slider {
+.carousel-item, .category-slider {
     will-change: transform;
     -webkit-will-change: transform;
 }
 
-.category-slider-container, .popular-slider-container, .newest-slider-container,
+.category-slider-container,
 .reviews-slider-container, .blog-slider-container {
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
 }
 
-.category-slider, .popular-slider, .newest-slider {
+.category-slider {
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);
 }
@@ -1414,207 +904,275 @@
     }
 }
 
-/* ===================================================================
-   Kitchen Assembly Section
-=================================================================== */
-.kitchen-assembly-section {
-    position: relative;
-    background: #0b1628;
-    overflow: hidden;
-    padding: 90px 0 80px;
-}
 
-/* background grid pattern */
-.ka-bg-grid {
+/* Opening feature and admin-managed slides */
+.content-wrapper.full-width-page { padding-top: 0; }
+.showroom { color: white; background: #071e35; isolation: isolate; }
+.showroom .carousel-inner { display: grid; }
+.showroom .carousel-item {
+    grid-area: 1/1;
+    margin: 0;
+    min-height: clamp(460px, 36vw, 610px);
+    isolation: isolate;
+}
+.showroom .carousel-item:is(.active,.carousel-item-next,.carousel-item-prev) { display: flex; align-items: center; }
+.showroom-photo, .showroom .carousel-item::before {
     position: absolute;
     inset: 0;
-    background-image:
-        linear-gradient(rgba(0,164,189,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,164,189,0.06) 1px, transparent 1px);
-    background-size: 48px 48px;
-    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
 }
-
-.ka-inner { position: relative; z-index: 2; }
-
-/* headline */
-.ka-headline {
-    text-align: center;
-    margin-bottom: 64px;
+.showroom .opening-photo { width: 68%; left: auto; object-position: 50% 49%; }
+.showroom .carousel-item::before {
+    content: "";
+    z-index: -1;
+    background: linear-gradient(90deg, #071f39 5%, #09243fef 30%, #0a2645a6 47%, transparent 79%),
+                linear-gradient(0deg, #051b3180, transparent 39%);
 }
-
-.ka-label {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 3px;
-    color: #00a4bd;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-    padding: 5px 16px;
-    border: 1px solid rgba(0,164,189,0.35);
-    border-radius: 50px;
+.showroom .carousel-item:first-child::before {
+    background: linear-gradient(90deg, #0b2543 8%, #0b2543 34%, #0b2543b8 46%, #0b254320 72%),
+                linear-gradient(0deg, #06182985, transparent 40%);
 }
-
-.ka-title {
-    font-size: 2.4rem;
-    font-weight: 800;
-    color: #f1f5f9;
-    line-height: 1.2;
-    margin-bottom: 16px;
+.showroom-copy { padding-block: 58px 100px; }
+.overline {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    color: #74e6f3;
+    font-size: 13px;
 }
-
-.ka-title span { color: #00a4bd; }
-
-.ka-subtitle {
-    color: #94a3b8;
-    font-size: 1rem;
-    max-width: 520px;
-    margin: 0 auto;
-    line-height: 1.6;
+.overline::before { content: ''; width: 38px; height: 2px; background: var(--ice); }
+.showroom :is(h1,h2) {
+    font-size: clamp(32px, 3.1vw, 50px);
+    line-height: 1.23;
+    max-width: 15.5em;
+    margin: 20px 0;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
 }
-
-/* grid */
-.ka-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-bottom: 56px;
+.showroom-copy p, .project-help p {
+    font-size: clamp(16px, 1.25vw, 20px);
+    line-height: 1.65;
+    color: #dae6f3;
+    max-width: 27em;
+    text-wrap: pretty;
+    margin-bottom: 32px;
 }
-
-/* card */
-.ka-card {
-    position: relative;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 16px;
-    padding: 28px 24px 24px;
-    overflow: hidden;
-    transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+.showroom-links, .text-link { display: flex; align-items: center; gap: 32px; }
+.showroom .action-link { min-height: 52px; padding-inline: 24px; gap: 22px; background: var(--ice); }
+.showroom .action-link:hover { background: #007e96; }
+.text-link {
+    display: inline-flex;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    color: white;
+    text-decoration: none;
 }
-
-.ka-card:hover {
-    transform: translateY(-6px);
-    border-color: rgba(0,164,189,0.4);
-    background: rgba(0,164,189,0.07);
-}
-
-.ka-icon-wrap {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--c) 15%, transparent);
-    border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+.text-link:hover { color: #74e6f3; }
+.showroom-controls {
+    position: absolute;
+    z-index: 3;
+    bottom: 28px;
+    inset-inline: 0;
     display: flex;
     align-items: center;
-    justify-content: center;
-    margin-bottom: 18px;
-    font-size: 1.5rem;
-    color: var(--c);
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
-
-.ka-card-body h3 {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #f1f5f9;
-    margin-bottom: 8px;
+.showroom-steps { display: flex; width: 150px; }
+.showroom-steps + span { opacity: .68; }
+.showroom-steps button {
+    position: relative;
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 12px 0;
 }
-
-.ka-card-body p {
-    font-size: 0.85rem;
-    color: #94a3b8;
-    line-height: 1.55;
+.showroom-steps button::after { content: ''; display: block; height: 3px; background: #ffffff40; }
+.showroom-steps button[aria-current=true]::after { background: #27d8ed; }
+.hero-prev { margin-left: auto; }
+.hero-playback, .hero-prev, .hero-next {
+    height: 46px;
+    width: 46px;
+    background: #0a25422e;
+    color: white;
+    border: 1px solid #ffffff98;
+    border-radius: 50%;
+    font-size: 21px;
+    transition: background .2s;
+}
+.hero-playback:hover, .hero-prev:hover, .hero-next:hover { background: var(--teal); }
+.showroom-controls .hero-playback {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    padding: 0;
+    border-color: #ffffff50;
+}
+.showroom-steps { min-width: 0; }
+.showroom-steps button { min-width: 0; }
+.showroom-links .action-link, .showroom-copy p { overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+    .showroom-controls .showroom-steps { width: 64px; }
+}
+.home-content-wrap {
+    --section-gap: clamp(24px, 3.2vw, 40px);
+    --heading-gap: clamp(14px, 1.6vw, 20px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--section-gap);
+    padding-block: var(--section-gap);
+}
+.home-content-wrap > section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--heading-gap);
     margin: 0;
 }
-
-.ka-card-num {
+.home-content-wrap .strip-header { margin: 0; }
+.home-reviews .review-toggle-btn { justify-self: center; }
+.home-reviews .reviews-slider-container:not(:has(.reviews-slide)) { display: none; }
+@media (min-width: 768px) {
+    .home-content-wrap > .home-reviews {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .home-reviews .section-title { display: flex; align-items: center; }
+    .home-reviews .review-toggle-btn { grid-column: 2; grid-row: 1; align-self: center; }
+    .home-reviews .reviews-slider-container { grid-column: 1/-1; }
+}
+.home-content-wrap .section-title {
+    text-transform: none;
+    font-size: clamp(24px, 2.1vw, 36px);
+    letter-spacing: -.025em;
+    padding: 0;
+    color: var(--ink);
+}
+.home-content-wrap .section-title::after { content: none; }
+.section-more, .home-content-wrap .section-controls .btn-custom {
+    background: none;
+    color: var(--teal);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+    margin-right: 12px;
+    border: none;
+    box-shadow: none;
+}
+.section-more i { margin-left: 6px; }
+.home-content-wrap .slider-ctrl {
+    color: var(--ink);
+    background: white;
+    border: 1px solid var(--line);
+    box-shadow: none;
+    width: 38px;
+    height: 38px;
+    margin-left: 8px;
+}
+.home-content-wrap .slider-ctrl:hover { background: var(--navy); color: white; }
+.department {
+    display: grid;
+    grid-template-rows: clamp(122px, 75cqi, 202px) 1fr;
+    width: 100%;
+    min-width: 0;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(165deg, #fbfdfe, #ecf4f8);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .25s, color .25s;
+}
+.department-photo {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    min-width: 0;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: clamp(14px, 8cqi, 22px) 9% 4px;
+}
+.department-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: contrast(1.09);
+    transition: transform .35s;
+}
+.department h3 {
+    align-self: center;
+    margin: 0;
+    padding: 10px 10px 16px;
+    text-align: center;
+    text-wrap: balance;
+    font-size: clamp(11px, 6.2cqi, 15px);
+    line-height: 1.4;
+}
+.department .bi-arrow-up-right {
     position: absolute;
-    top: 20px;
-    right: 20px;
-    font-size: 1.8rem;
-    font-weight: 800;
-    color: rgba(255,255,255,0.05);
+    right: 10px;
+    top: 10px;
     line-height: 1;
-    pointer-events: none;
+    font-size: clamp(13px, 7cqi, 17px);
+    color: var(--teal);
 }
-
-/* CTA */
-.ka-cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    flex-wrap: wrap;
+.department .bi-box-seam { font-size: 56px; color: #7291a6; }
+.department:focus-visible { outline-offset: -3px; }
+@container (max-width: 170px) {
+    .department-photo { padding-top: 20px; }
+    .home-content-wrap .department h3 {
+        padding-inline: 6px;
+        font-size: clamp(10.5px, 7cqi, 11px);
+        letter-spacing: .03em;
+    }
 }
-
-.ka-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 32px;
-    background: #00a4bd;
-    color: #fff;
-    border-radius: 50px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    text-decoration: none;
-    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 4px 20px rgba(0,164,189,0.35);
+@media (hover: hover) {
+    .department:hover { border-color: #86bcca; color: var(--teal); }
+    .department:hover img { transform: scale(1.045); }
 }
-
-.ka-cta-btn:hover {
-    background: #0090a8;
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(0,164,189,0.45);
+.project-help {
+    position: relative;
+    isolation: isolate;
+    background: var(--night);
+    border-radius: 16px;
+    overflow: hidden;
+    padding: clamp(30px, 4vw, 68px);
+    color: white;
 }
-
-.ka-cta-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #94a3b8;
-    font-size: 0.9rem;
-    text-decoration: none;
-    transition: color 0.2s;
+.project-help img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.project-help::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#091e36 10%,#091e36df 35%,transparent); z-index: -1; }
+.project-help h2 { margin: 18px 0; font-weight: 700; max-width: 15em; }
+@media (max-width: 1199px) { .category-slide { width: 25%; } }
+@media (max-width: 991px) { .category-slide { width: 33.333333%; } }
+@media (max-width: 767px) {
+    .category-slide { width: 50%; padding: 0 6px; }
+    .category-slider { margin: 0 -6px; }
+    .showroom .carousel-item { min-height: 450px; }
+    .showroom .opening-photo { width: 100%; }
+    .showroom .carousel-item:nth-child(n)::before {
+        background: linear-gradient(90deg,#051b34ee, #081f3a44), linear-gradient(0deg,#04172cdb,transparent);
+    }
+    .showroom-copy { padding-block: 50px 100px; }
+    .showroom :is(h1,h2) { font-size: clamp(19px, 6vw, 32px); margin: 16px 0; }
+    .showroom-copy p, .project-help p { font-size: 15px; max-width: 22em; }
+    .overline { font-size: 11px; }
+    .showroom-links { gap: 16px; flex-wrap: wrap; }
+    .showroom .action-link { font-size: 13px; padding-inline: 16px; gap: 10px; min-height: 46px; }
+    .text-link { font-size: 13px; gap: 6px; }
+    .showroom-controls { bottom: 20px; gap: 9px; }
+    .showroom-steps { width: 90px; }
+    .hero-playback, .hero-prev, .hero-next { height: 40px; width: 40px; }
+    .section-more { display: none; }
+    .home-content-wrap .section-controls .btn-custom { display: none; }
+    .home-content-wrap .section-title { font-size: clamp(16px, 4.8vw, 20px); }
+    .home-content-wrap .slider-ctrl { width: 32px; height: 32px; margin-left: 4px; }
+    .home-content-wrap .section-controls { gap: 0; }
+    .project-help::before { background: #071e36bd; }
 }
-
-.ka-cta-link:hover { color: #f1f5f9; }
-
-/* ===== Scroll reveal animations ===== */
-.ka-reveal {
-    opacity: 0;
-    transition: opacity 0.7s ease, transform 0.7s ease;
-}
-
-.ka-reveal[data-dir="left"]  { transform: translateX(-60px); }
-.ka-reveal[data-dir="right"] { transform: translateX(60px); }
-.ka-reveal[data-dir="up"]    { transform: translateY(50px); }
-.ka-reveal[data-dir="down"]  { transform: translateY(-50px); }
-
-.ka-reveal.ka-visible {
-    opacity: 1;
-    transform: translate(0, 0);
-}
-
-/* staggered delays for cards */
-.ka-grid .ka-card:nth-child(1) { transition-delay: 0.05s; }
-.ka-grid .ka-card:nth-child(2) { transition-delay: 0.15s; }
-.ka-grid .ka-card:nth-child(3) { transition-delay: 0.25s; }
-.ka-grid .ka-card:nth-child(4) { transition-delay: 0.35s; }
-.ka-grid .ka-card:nth-child(5) { transition-delay: 0.45s; }
-.ka-grid .ka-card:nth-child(6) { transition-delay: 0.55s; }
-
-/* responsive */
-@media (max-width: 992px) {
-    .ka-grid { grid-template-columns: repeat(2, 1fr); }
-    .ka-title { font-size: 1.9rem; }
-}
-
-@media (max-width: 576px) {
-    .kitchen-assembly-section { padding: 60px 0 56px; }
-    .ka-grid { grid-template-columns: 1fr; gap: 14px; }
-    .ka-title { font-size: 1.5rem; }
-    .ka-headline { margin-bottom: 40px; }
-    .ka-card { padding: 22px 18px 20px; }
+@media (prefers-reduced-motion: reduce) {
+    .category-slider, .department img { transition: none; }
 }

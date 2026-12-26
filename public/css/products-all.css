@@ -20,14 +20,6 @@
     display: none;
 }
 
-.cat-strip {
-    cursor: grab;
-}
-.cat-strip.dragging {
-    cursor: grabbing;
-    user-select: none;
-}
-
 /* Individual chip — can be <a> or <button> */
 .cat-chip {
     display: flex;

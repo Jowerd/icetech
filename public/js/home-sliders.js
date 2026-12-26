@@ -20,10 +20,34 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const minSwipeDistance = 50;
 
+    // CSS touch-action lets the browser handle vertical scrolling and pinch zoom.
+    function bindSwipe(container, move, pause = () => {}, resume = () => {}) {
+        let start = null;
+        const passive = { passive: true };
+        const reset = () => {
+            start = null;
+            resume();
+        };
+        container.addEventListener('touchstart', event => {
+            if (event.touches.length !== 1) return reset();
+            start = event.touches[0];
+            pause();
+        }, passive);
+        container.addEventListener('touchcancel', reset, passive);
+        container.addEventListener('touchend', event => {
+            if (!start) return;
+            const end = event.changedTouches[0];
+            const dx = end.clientX - start.clientX;
+            const dy = end.clientY - start.clientY;
+            if (Math.abs(dx) > minSwipeDistance && Math.abs(dx) > Math.abs(dy)) {
+                move(dx > 0 ? -1 : 1);
+            }
+            reset();
+        }, passive);
+    }
+
     const sliderConfigs = [
         { container: '.category-slider-container', slider: '.category-slider', slides: '.category-slide', prevBtn: '.category-control-prev', nextBtn: '.category-control-next', indicatorsContainer: '.category-slider-indicators', indicatorClass: 'category-indicator' },
-        { container: '.popular-slider-container',  slider: '.popular-slider',  slides: '.popular-slide',  prevBtn: '.popular-control-prev',  nextBtn: '.popular-control-next',  indicatorsContainer: '.popular-slider-indicators',  indicatorClass: 'popular-indicator'  },
-        { container: '.newest-slider-container',   slider: '.newest-slider',   slides: '.newest-slide',   prevBtn: '.newest-control-prev',   nextBtn: '.newest-control-next',   indicatorsContainer: '.newest-slider-indicators',   indicatorClass: 'newest-indicator'   }
     ];
 
     sliderConfigs.forEach(initSlider);
@@ -49,18 +73,13 @@ document.addEventListener('DOMContentLoaded', function () {
         let totalSlides   = slides.length;
         let maxIndex      = Math.max(0, Math.ceil(totalSlides / slidesPerView) - 1);
 
-        let touchStartX = 0, touchStartY = 0, touchEndX = 0;
-        let dirLocked   = null; // null | 'h' | 'v'
-
         if (indicatorsContainer) createIndicators();
         updateSlider();
 
         if (prevBtn) prevBtn.addEventListener('click', () => moveSlider(-1));
         if (nextBtn) nextBtn.addEventListener('click', () => moveSlider(1));
 
-        sliderContainer.addEventListener('touchstart', onTouchStart, { passive: true });
-        sliderContainer.addEventListener('touchmove',  onTouchMove,  { passive: false });
-        sliderContainer.addEventListener('touchend',   onTouchEnd,   { passive: true });
+        bindSwipe(sliderContainer, moveSlider);
 
         // mouse drag
         let mouseStartX  = 0;
@@ -104,39 +123,6 @@ document.addEventListener('DOMContentLoaded', function () {
             updateSlider();
         });
 
-        function onTouchStart(e) {
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-            touchEndX   = touchStartX;
-            dirLocked   = null;
-        }
-
-        function onTouchMove(e) {
-            const dx = Math.abs(e.touches[0].clientX - touchStartX);
-            const dy = Math.abs(e.touches[0].clientY - touchStartY);
-
-            // პირველი სვლა — განვსაზღვრავთ მიმართულებას
-            if (!dirLocked && (dx > 8 || dy > 8)) {
-                dirLocked = dx > dy ? 'h' : 'v';
-            }
-
-            if (dirLocked === 'h') {
-                // ჰორიზონტალური swipe — ვაჩერებთ გვერდის სქროლს
-                e.preventDefault();
-                touchEndX = e.touches[0].clientX;
-            }
-            // ვერტიკალური — preventDefault არ გამოვიძახებთ, გვერდი ისქროლება
-        }
-
-        function onTouchEnd() {
-            if (dirLocked === 'h') {
-                const dist = touchEndX - touchStartX;
-                if (Math.abs(dist) > minSwipeDistance) moveSlider(dist > 0 ? -1 : 1);
-            }
-            dirLocked   = null;
-            touchStartX = touchEndX = touchStartY = 0;
-        }
-
         function moveSlider(dir) {
             const n = currentIndex + dir;
             if (n >= 0 && n <= maxIndex) { currentIndex = n; updateSlider(); }
@@ -147,7 +133,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function updateSlider() {
-            slider.style.transform = `translateX(-${currentIndex * 100}%)`;
+            const firstVisible = Math.min(currentIndex * slidesPerView, Math.max(0, totalSlides - slidesPerView));
+            slider.style.transform = `translateX(-${firstVisible * 100 / slidesPerView}%)`;
             if (indicatorsContainer) {
                 indicatorsContainer.querySelectorAll(`.${config.indicatorClass}`)
                     .forEach((ind, i) => ind.classList.toggle('active', i === currentIndex));
@@ -181,37 +168,47 @@ document.addEventListener('DOMContentLoaded', function () {
         const mainCarousel = document.getElementById('mainCarousel');
         if (!mainCarousel || typeof bootstrap === 'undefined' || !bootstrap.Carousel) return;
 
-        const carousel = new bootstrap.Carousel(mainCarousel);
-        let startX = 0, startY = 0, endX = 0;
-        let dirLocked = null;
+        const steps = mainCarousel.querySelectorAll('[data-bs-slide-to]');
+        if (steps.length < 2) return;
 
-        mainCarousel.addEventListener('touchstart', e => {
-            startX    = e.touches[0].clientX;
-            startY    = e.touches[0].clientY;
-            endX      = startX;
-            dirLocked = null;
-        }, { passive: true });
+        const carousel = bootstrap.Carousel.getOrCreateInstance(mainCarousel, {
+            interval: 6000,
+            pause: false,
+            wrap: true
+        });
+        const playback = mainCarousel.querySelector('.hero-playback');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let playing = !reducedMotion.matches;
 
-        mainCarousel.addEventListener('touchmove', e => {
-            const dx = Math.abs(e.touches[0].clientX - startX);
-            const dy = Math.abs(e.touches[0].clientY - startY);
-            if (!dirLocked && (dx > 8 || dy > 8)) {
-                dirLocked = dx > dy ? 'h' : 'v';
+        function syncPlayback() {
+            if (playing) carousel.cycle();
+            else carousel.pause();
+            const label = playing ? 'ავტომატური გადართვის შეჩერება' : 'ავტომატური გადართვის ჩართვა';
+            playback.title = label;
+            playback.setAttribute('aria-label', label);
+            playback.querySelector('i').className = playing ? 'bi bi-pause-fill' : 'bi bi-play-fill';
+        }
+        playback.addEventListener('click', () => {
+            playing = !playing;
+            syncPlayback();
+        });
+        reducedMotion.addEventListener('change', event => {
+            if (event.matches) {
+                playing = false;
+                syncPlayback();
             }
-            if (dirLocked === 'h') {
-                e.preventDefault();
-                endX = e.touches[0].clientX;
+        });
+        mainCarousel.querySelector('.carousel-inner').addEventListener('focusin', () => {
+            if (playing) {
+                playing = false;
+                syncPlayback();
             }
-        }, { passive: false });
-
-        mainCarousel.addEventListener('touchend', () => {
-            if (dirLocked === 'h') {
-                const dist = endX - startX;
-                if (Math.abs(dist) > minSwipeDistance) dist > 0 ? carousel.prev() : carousel.next();
-            }
-            dirLocked = null;
-            startX = endX = startY = 0;
-        }, { passive: true });
+        });
+        syncPlayback();
+        mainCarousel.addEventListener('slide.bs.carousel', event => {
+            mainCarousel.querySelector('[data-slide-number]').textContent = String(event.to + 1).padStart(2, '0');
+            steps.forEach((button, index) => button.setAttribute('aria-current', String(index === event.to)));
+        });
     }
 
     // ========= შეფასებების სლაიდერი =========
@@ -228,47 +225,17 @@ document.addEventListener('DOMContentLoaded', function () {
         let totalSlides   = slides.length;
         let maxIndex      = Math.max(0, totalSlides - slidesPerView);
 
-        let startX = 0, startY = 0, endX = 0;
-        let dirLocked  = null;
+        let startX = 0, endX = 0;
         let isDragging = false;
         let autoTimer  = null;
         let isPaused   = false;
-        const swipeThr = 50;
 
         if (indicators) createIndicators();
         updateSlider();
         startAuto();
         sliderContainer.style.cursor = 'grab';
 
-        // Touch
-        sliderContainer.addEventListener('touchstart', e => {
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-            endX   = startX;
-            dirLocked = null;
-            pauseAuto();
-        }, { passive: true });
-
-        sliderContainer.addEventListener('touchmove', e => {
-            const dx = Math.abs(e.touches[0].clientX - startX);
-            const dy = Math.abs(e.touches[0].clientY - startY);
-            if (!dirLocked && (dx > 8 || dy > 8)) {
-                dirLocked = dx > dy ? 'h' : 'v';
-            }
-            if (dirLocked === 'h') {
-                e.preventDefault();
-                endX = e.touches[0].clientX;
-            }
-        }, { passive: false });
-
-        sliderContainer.addEventListener('touchend', () => {
-            if (dirLocked === 'h') {
-                const diff = endX - startX;
-                if (Math.abs(diff) > swipeThr) move(diff > 0 ? -1 : 1);
-            }
-            dirLocked = null;
-            resumeAuto();
-        });
+        bindSwipe(sliderContainer, move, pauseAuto, resumeAuto);
 
         // Mouse drag
         let mouseDidDrag = false;
@@ -289,7 +256,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!isDragging) return;
             sliderContainer.style.cursor = 'grab';
             const diff = endX - startX;
-            if (Math.abs(diff) > swipeThr) move(diff > 0 ? -1 : 1);
+            if (Math.abs(diff) > minSwipeDistance) move(diff > 0 ? -1 : 1);
             isDragging = false;
             resumeAuto();
         });
@@ -316,10 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function updateSlider() {
-            const sw = 100 / totalSlides;
-            slider.style.width = `${totalSlides * 100 / slidesPerView}%`;
-            slides.forEach(s => s.style.width = `${sw}%`);
-            slider.style.transform = `translateX(-${sw * currentIndex}%)`;
+            slider.style.transform = `translateX(-${100 * currentIndex / slidesPerView}%)`;
             if (indicators) {
                 indicators.querySelectorAll('.reviews-indicator')
                     .forEach((ind, i) => ind.classList.toggle('active', i === currentIndex));
@@ -369,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function () {
             else                              slidesPerView = 3;
             maxIndex = Math.max(0, slides.length - slidesPerView);
             if (currentIndex > maxIndex) currentIndex = maxIndex;
-            const sw = sliderContainer.clientWidth / slidesPerView;
+            const sw = slider.getBoundingClientRect().width / slidesPerView;
             currentTranslate = -currentIndex * sw;
             slider.style.transition = 'transform 0.4s ease-out';
             slider.style.transform  = `translateX(${currentTranslate}px)`;
@@ -378,7 +342,8 @@ document.addEventListener('DOMContentLoaded', function () {
         let mouseDidDrag = false;
 
         function dragStart(e) {
-            e.preventDefault();
+            if (e.type === 'mousedown') e.preventDefault();
+            else if (e.touches.length !== 1) return cancelDrag();
             isDragging    = true;
             dirLocked     = null;
             mouseDidDrag  = false;
@@ -413,11 +378,18 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             if (dirLocked === 'h') {
-                if (!e.type.includes('mouse')) e.preventDefault();
                 currentTranslate = prevTranslate + (cx - startX);
                 slider.style.transform = `translateX(${currentTranslate}px)`;
                 mouseDidDrag = true;
             }
+        }
+
+        function cancelDrag() {
+            isDragging = false;
+            mouseDidDrag = false;
+            dirLocked = null;
+            sliderContainer.style.cursor = 'grab';
+            update();
         }
 
         function dragEnd() {
@@ -435,7 +407,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         sliderContainer.addEventListener('mousedown',  dragStart);
         sliderContainer.addEventListener('touchstart', dragStart, { passive: true });
-        sliderContainer.addEventListener('touchmove',  dragMove, { passive: false });
+        sliderContainer.addEventListener('touchmove', dragMove, { passive: true });
+        sliderContainer.addEventListener('touchcancel', cancelDrag, { passive: true });
         sliderContainer.addEventListener('touchend',   dragEnd);
         document.addEventListener('mousemove',  dragMove);
         document.addEventListener('mouseup',    dragEnd);

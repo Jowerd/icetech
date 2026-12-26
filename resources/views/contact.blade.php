@@ -82,27 +82,15 @@
 @section('full_width', true)
 
 @section('content')
-    <!-- რუკა სრულ სიგანეზე -->
-    <div class="w-100 position-relative map-container">
-        <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2389.6396612348446!2d43.622851677172334!3d41.98675927122162!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40435b3342b49101%3A0xafb5b71e404ac1b0!2z4YOQ4YOu4YOQ4YOa4YOYIOGDk-GDkCDhg5vhg5Thg53hg6Dhg5Dhg6Phg5gg4YOb4YOQ4YOq4YOY4YOV4YOg4YOU4YOR4YOYLCDhg6Hhg5Dhg6Dhg5Thg6Hhg6Lhg53hg6Dhg5zhg50g4YOY4YOc4YOV4YOU4YOc4YOi4YOQ4YOg4YOY!5e0!3m2!1ska!2sge!4v1711653410753!5m2!1ska!2sge"
-            width="100%"
-            height="500"
-            style="border:0;"
-            allowfullscreen=""
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade">
-        </iframe>
-    </div>
-
     <!-- საკონტაქტო ინფორმაცია სრულ სიგანეზე -->
-    <div class="w-100 bg-white shadow-sm border-top">
-        <div class="container py-5">
+    <div class="contact-page">
+        <div class="container pb-5">
+            @include('partials.breadcrumb', ['crumbs' => [
+                ['label' => 'კონტაქტი', 'url' => '']
+            ]])
             <div class="row justify-content-between">
                 <div class="col-12 mb-5">
-                    <h2 class="fw-bold mb-0 d-flex align-items-center contact-title">
-                        <i data-lucide="phone-call" class="me-2"></i> დაგვიკავშირდით
-                    </h2>
+                    <h1 class="contact-title">დაგვიკავშირდით</h1>
                     <div class="mt-3 contact-divider"></div>
                 </div>
                 
@@ -116,7 +104,7 @@
                         </div>
                         <div>
                             <strong class="d-block mb-2 fs-5">მისამართი</strong>
-                            <span class="text-muted">ხაშური,ბორჯომის ქუჩა #2</span>
+                            <span class="text-muted">ხაშური, ბორჯომის ქუჩა №2</span>
                         </div>
                     </div>
                 </div>
@@ -184,18 +172,27 @@
                     </div>
                     
                     <div class="social-links">
-                        <a href="https://www.facebook.com/profile.php?id=61578383425424" class="me-3 social-icon">
+                        <a href="https://www.facebook.com/profile.php?id=61578383425424" class="me-3 social-icon" aria-label="Facebook">
                             <div class="d-flex align-items-center justify-content-center rounded-circle small-icon-circle">
-                                <i data-lucide="facebook" class="small-icon"></i>
+                                <i class="bi bi-facebook" aria-label="Facebook"></i>
                             </div>
                         </a>
-                        <a href="#" class="me-3 social-icon">
-                            <div class="d-flex align-items-center justify-content-center rounded-circle small-icon-circle">
-                                <i data-lucide="instagram" class="small-icon"></i>
-                            </div>
-                        </a>
+
                     </div>
                 </div>
+    <!-- რუკა სრულ სიგანეზე -->
+    <div class="col-lg-6 map-container">
+        <iframe title="ICETECH-ის მდებარეობა ხაშურში"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2389.6396612348446!2d43.622851677172334!3d41.98675927122162!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40435b3342b49101%3A0xafb5b71e404ac1b0!2z4YOQ4YOu4YOQ4YOa4YOYIOGDk-GDkCDhg5vhg5Thg53hg6Dhg5Dhg6Phg5gg4YOb4YOQ4YOq4YOY4YOV4YOg4YOU4YOR4YOYLCDhg6Hhg5Dhg6Dhg5Thg6Hhg6Lhg53hg6Dhg5zhg50g4YOY4YOc4YOV4YOU4YOc4YOi4YOQ4YOg4YOY!5e0!3m2!1ska!2sge!4v1711653410753!5m2!1ska!2sge"
+            width="100%"
+            height="500"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+    </div>
+
             </div>
         </div>
     </div>

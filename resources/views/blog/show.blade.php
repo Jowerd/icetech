@@ -53,7 +53,7 @@
             "name": "ICETECH",
             "logo": {
                 "@type": "ImageObject",
-                "url": "{{ url('favicon.svg') }}"
+                "url": "{{ url('images/icetech-logo-transparent.png') }}"
             }
         },
         "mainEntityOfPage": {
@@ -146,11 +146,6 @@
         .article-wrap {
             padding: 44px 0 72px;
             text-align: left;
-        }
-
-        /* breadcrumb inside article */
-        .article-wrap .icetech-breadcrumb {
-            margin-bottom: 0;
         }
 
         /* ===== Typography ===== */
@@ -375,6 +370,13 @@
 
 @section('content')
 
+<div class="container">
+    @include('partials.breadcrumb', ['crumbs' => [
+        ['label' => 'პროფესიონალური რჩევები', 'url' => route('blog.index')],
+        ['label' => Str::limit($blogPost->title, 50), 'url' => '']
+    ]])
+</div>
+
 {{-- ===== Hero ===== --}}
 <header class="article-hero {{ !$blogPost->image ? 'article-hero-plain' : '' }}">
     @if($blogPost->image)
@@ -396,12 +398,7 @@
 <div class="container">
 <div class="article-wrap">
 
-    @include('partials.breadcrumb', ['crumbs' => [
-        ['label' => 'პროფესიონალური რჩევები', 'url' => route('blog.index')],
-        ['label' => Str::limit($blogPost->title, 50), 'url' => '']
-    ]])
-
-    <article class="article-body mt-4">
+    <article class="article-body">
         {!! $article_html !!}
     </article>
 

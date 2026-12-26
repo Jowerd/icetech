@@ -8,7 +8,6 @@
 
 /* კატეგორიის header */
 .category-header {
-    padding: 24px 0 20px;
     border-bottom: 1px solid #f0f0f0;
     margin-bottom: 24px;
 }
@@ -37,7 +36,7 @@
 }
 
 @media (max-width: 575px) {
-    .category-header       { padding: 16px 0 14px; margin-bottom: 16px; }
+    .category-header       { margin-bottom: 16px; }
     .category-header h1    { font-size: 1.25rem; }
 }
 
@@ -340,19 +339,6 @@
     position: relative;
 }
 
-/* Condition badge */
-.product-image-box .condition-badge {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 2;
-    font-size: 0.7rem;
-    padding: 0.35em 0.65em;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    border-radius: 6px;
-}
-
 /* სურათი */
 .product-card-image {
     width: 100%;
@@ -458,7 +444,6 @@
     flex-shrink: 0;
     border-bottom: none;
     border-right: 1px solid #f0f0f0;
-    padding: 1.25rem;
 }
 
 .products-wrapper.view-list .product-card-info {
@@ -494,13 +479,6 @@
 
     .product-card-arrow {
         font-size: 1rem;
-    }
-
-    .product-image-box .condition-badge {
-        font-size: 0.62rem;
-        top: 6px;
-        left: 6px;
-        padding: 0.25em 0.5em;
     }
 
     .products-wrapper.view-list .product-col {

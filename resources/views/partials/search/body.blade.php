@@ -1,4 +1,4 @@
-<div class="col-12">
+<div class="col-12 catalog-layout">
     
     @php
         $absMin = 0; 
@@ -12,13 +12,14 @@
     @endphp
 
     {{-- გვერდის სათაური (ბრედქრამბის ნაცვლად) --}}
-    <div class="mb-4">
-        <h2 class="fw-bold text-dark h4 mb-1">ძიების შედეგები</h2>
+    <div class="search-heading mb-4">
+        <h1>ძიების შედეგები</h1>
         <p class="text-muted small">ნაპოვნია <strong>{{ $products->count() }}</strong> პროდუქტი სიტყვაზე: "<strong>{{ $query }}</strong>"</p>
     </div>
 
-    {{-- 1. ჰორიზონტალური ფილტრი დესკტოპისთვის --}}
+    {{-- 1. ფილტრი დესკტოპისთვის --}}
     <div class="filter-bar-desktop d-none d-lg-block">
+                <h2><i class="bi bi-sliders2"></i> ფილტრები</h2>
         <form method="GET" action="{{ route('products.search') }}" class="row g-3 align-items-end">
             <input type="hidden" name="query" value="{{ $query }}">
 
@@ -67,7 +68,7 @@
 
             <div class="col-md-2 d-flex gap-2 pb-1">
                 <button type="submit" class="btn btn-custom w-100 fw-bold rounded-3" title="ძიება">
-                    <i class="bi bi-search"></i>
+                    გაფილტვრა
                 </button>
                 @if(request()->hasAny(['min_price', 'max_price', 'condition', 'country']))
                     <a href="{{ route('products.search') }}?query={{ $query }}" class="btn btn-light text-danger w-100 fw-bold rounded-3 border" title="გასუფთავება">
@@ -109,48 +110,8 @@
     @else
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3 products-wrapper view-grid" id="productsContainer">
             @foreach($products as $product)
-                @php
-                    $countryCode = strtolower($product->supplier_country);
-                    $conditionMap = [
-                        'new'      => ['bg-success',        'ახალი',    'bi-star-fill'],
-                        'like_new' => ['bg-info text-dark', 'ახალივით', 'bi-star-half'],
-                        'used'     => ['bg-secondary',      'მეორადი',  'bi-tag-fill'],
-                    ];
-                    [$conditionClass, $conditionText, $conditionIcon] =
-                        $conditionMap[$product->condition] ?? ['bg-secondary', 'მეორადი', 'bi-tag-fill'];
-                @endphp
-
                 <div class="col product-col">
-                    <a href="{{ route('products.show', $product->slug) }}"
-                       class="product-card card h-100 shadow-sm">
-
-                        <div class="product-image-box">
-                            <span class="badge {{ $conditionClass }} condition-badge shadow-sm">
-                                <i class="bi {{ $conditionIcon }} me-1"></i>{{ $conditionText }}
-                            </span>
-                            <img
-                                src="{{ $product->image ? asset('storage/' . $product->image) : asset('default-product.png') }}"
-                                alt="{{ $product->name }}"
-                                class="product-card-image"
-                                loading="lazy"
-                                width="300"
-                                height="300"
-                            >
-                        </div>
-
-                        <div class="product-card-info">
-                            <div class="product-card-country">
-                                <img src="https://flagcdn.com/w40/{{ $countryCode }}.png" alt="{{ $countryCode }}" loading="lazy" width="20" height="15">
-                                <span>{{ strtoupper($product->supplier_country) }}</span>
-                            </div>
-                            <h5 class="product-card-title">{{ $product->name }}</h5>
-                            <div class="product-card-footer">
-                                <p class="product-card-price">₾ {{ number_format($product->price, 2) }}</p>
-                                <i class="bi bi-arrow-right-circle-fill product-card-arrow"></i>
-                            </div>
-                        </div>
-
-                    </a>
+                    @include('partials.product-card')
                 </div>
             @endforeach
         </div>

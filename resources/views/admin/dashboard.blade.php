@@ -75,6 +75,15 @@
         </div>
     </div>
 
+    <section class="d-flex align-items-center justify-content-between flex-wrap gap-3 bg-white rounded-4 p-3 mb-4">
+        <a class="fw-bold text-dark text-decoration-none" href="{{ route('admin.slides.index') }}">
+            <i class="bi bi-images me-2"></i>მთავარი გვერდის ბანერები
+        </a>
+        <a href="{{ route('admin.slides.create') }}" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-plus-lg me-1"></i> ახალი სლაიდი
+        </a>
+    </section>
+
     {{-- ძირითადი კონტენტის ზონა --}}
     <div class="row g-4">
         {{-- ბოლო პროდუქტები --}}

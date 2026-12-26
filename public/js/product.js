@@ -1,57 +1,96 @@
 // public/js/product.js
 document.addEventListener('DOMContentLoaded', function() {
 
-    // Gallery thumbnail switcher
     const mainImage = document.getElementById('productMainImage');
-    if (mainImage) {
-        mainImage.style.transition = 'opacity .18s ease';
+    const dialog = document.querySelector('.photo-dialog');
+    const preview = dialog.querySelector('img');
+    const thumbs = [...document.querySelectorAll('.gallery-thumb')];
+    let index = 0;
 
-        document.querySelectorAll('.gallery-thumb').forEach(function(thumb) {
-            thumb.addEventListener('click', function() {
-                if (this.classList.contains('active')) return;
+    function selectPhoto(position) {
+        index = (position + thumbs.length) % thumbs.length;
+        thumbs.forEach((thumb, i) => thumb.setAttribute('aria-pressed', String(i === index)));
+        mainImage.src = thumbs[index].dataset.src;
+        if (dialog.open) preview.src = mainImage.src;
+    }
 
-                document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-
-                mainImage.style.opacity = '0';
-                setTimeout(function() {
-                    mainImage.src = thumb.dataset.src;
-                    mainImage.style.opacity = '1';
-                }, 160);
-            });
+    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => selectPhoto(i)));
+    document.querySelector('.photo-stage').addEventListener('click', () => {
+        preview.src = mainImage.src;
+        dialog.showModal();
+    });
+    dialog.querySelector('.photo-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+    });
+    if (thumbs.length > 1) {
+        dialog.querySelector('.photo-prev').addEventListener('click', () => selectPhoto(index - 1));
+        dialog.querySelector('.photo-next').addEventListener('click', () => selectPhoto(index + 1));
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'ArrowLeft') selectPhoto(index - 1);
+            if (event.key === 'ArrowRight') selectPhoto(index + 1);
         });
     }
-    // Show more products functionality
-    const showMoreButton = document.querySelector('.show-more-products');
-    if (showMoreButton) {
-        showMoreButton.addEventListener('click', function() {
-            const container = document.querySelector('.similar-products-container');
-            container.classList.toggle('show-all');
-            this.classList.toggle('expanded');
-        });
-    }
-    
-    // Show more description functionality
-    const showMoreDescriptionButton = document.querySelector('.show-more-description');
-    if (showMoreDescriptionButton) {
-        showMoreDescriptionButton.addEventListener('click', function() {
-            const descriptionWrapper = document.querySelector('.product-description-wrapper');
-            const descriptionGradient = document.querySelector('.description-gradient');
-            
-            // Toggle classes
-            descriptionWrapper.classList.toggle('description-collapsed');
-            descriptionWrapper.classList.toggle('description-expanded');
-            this.classList.toggle('expanded');
-            
-            // Fade out gradient when expanded
-            if (descriptionWrapper.classList.contains('description-expanded')) {
-                descriptionGradient.style.opacity = '0';
-            } else {
-                descriptionGradient.style.opacity = '1';
+
+    const description = document.querySelector('.product-description');
+    const toggle = document.querySelector('.show-more-description');
+    if (description && toggle) {
+        const content = description.querySelector('.description-content');
+        const label = toggle.querySelector('span');
+        const moreLabel = label.textContent;
+        let expanded = false;
+        let previewHeight, fullHeight, lineHeight;
+
+        function renderDescription() {
+            toggle.setAttribute('aria-expanded', String(expanded));
+            label.textContent = expanded ? 'აკეცვა' : moreLabel;
+            description.style.maxHeight = (expanded ? fullHeight : previewHeight) + 'px';
+        }
+
+        function measureDescription() {
+            const bounds = content.getBoundingClientRect();
+            fullHeight = bounds.height;
+            lineHeight = parseFloat(getComputedStyle(description).lineHeight);
+            previewHeight = 7 * lineHeight;
+            toggle.hidden = fullHeight <= previewHeight + 1;
+            if (!toggle.hidden) {
+                // Headings and paragraph margins can put the cutoff inside a line.
+                const range = document.createRange();
+                range.selectNodeContents(content);
+                for (const rect of range.getClientRects()) {
+                    const cut = bounds.top + previewHeight;
+                    if (rect.height <= 1.5 * lineHeight && rect.top < cut && rect.bottom > cut) {
+                        previewHeight = rect.top - bounds.top;
+                    }
+                }
+            }
+            renderDescription();
+        }
+
+        toggle.addEventListener('click', () => {
+            const fold = description.getBoundingClientRect().top + previewHeight;
+            expanded = !expanded;
+            renderDescription();
+
+            // Keep the last two preview lines in view without following the moving button.
+            const header = document.querySelector('.header').getBoundingClientRect().bottom;
+            const bottom = document.querySelector('.cookie-banner.show')?.getBoundingClientRect().top ?? window.innerHeight;
+            const readingStart = header + 2 * lineHeight;
+            const spaceNeeded = fullHeight - previewHeight + toggle.offsetHeight + 16;
+            const target = expanded
+                ? Math.max(readingStart, Math.min(fold, bottom - spaceNeeded))
+                : Math.max(readingStart, fold);
+            if (Math.abs(fold - target) > 1) {
+                window.scrollBy({
+                    top: fold - target,
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+                });
             }
         });
+        new ResizeObserver(measureDescription).observe(content);
+        measureDescription();
     }
-    
+
     // ბმულის კოპირების ფუნქციონალი
     const copyLinkButton = document.querySelector('.copy-link');
     

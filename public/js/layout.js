@@ -5,70 +5,45 @@ document.addEventListener('DOMContentLoaded', function() {
     // მობილური მენიუს მართვა
     const navbarToggler = document.querySelector('.navbar-toggler');
     const mobileMenu = document.querySelector('.mobile-menu');
-    const header = document.querySelector('.header');
+    const catalog = document.querySelector('.catalog-menu');
+    const catalogTrigger = catalog.querySelector('.catalog-trigger');
+    const catalogPanel = catalog.querySelector('.catalog-panel');
 
-    // მენიუს გახსნა/დახურვის ფუნქცია
-    function toggleMobileMenu() {
-        mobileMenu.classList.toggle('show');
-        if (mobileMenu.classList.contains('show')) {
-            navbarToggler.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
-        } else {
-            navbarToggler.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-        }
+    function setCatalog(open) {
+        catalogTrigger.setAttribute('aria-expanded', String(open));
+        catalogPanel.inert = !open;
     }
+    catalogTrigger.addEventListener('click', () => setCatalog(catalogPanel.inert));
 
-    // მენიუს ღილაკზე დაჭერა
-    navbarToggler.addEventListener('click', function(e) {
-        e.stopPropagation(); // შეაჩერე პროპაგაცია
-        toggleMobileMenu();
-    });
-
-    // მენიუს დახურვა ლინკზე დაჭერისას
-    const mobileMenuLinks = mobileMenu.querySelectorAll('.nav-link');
-    mobileMenuLinks.forEach(link => {
-        link.addEventListener('click', function() {
-            mobileMenu.classList.remove('show');
-            navbarToggler.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-        });
-    });
-
-    // მენიუს დახურვა დოკუმენტზე დაჭერისას
-    document.addEventListener('click', function(e) {
-        if (mobileMenu.classList.contains('show') && 
-            !mobileMenu.contains(e.target) && 
-            e.target !== navbarToggler) {
-            mobileMenu.classList.remove('show');
-            navbarToggler.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-        }
-    });
-
-    // ჰედერის სქროლის ლოგიკა — შესხელება სქროლისას
-    let ticking = false;
-    const SCROLL_THRESHOLD = 40;
-
-    function onScroll() {
-        const y = window.pageYOffset || document.documentElement.scrollTop;
-        // არ შევცვალოთ header-ი სანამ მობილური მენიუ ღიაა
-        if (mobileMenu.classList.contains('show')) {
-            ticking = false;
-            return;
-        }
-        const shouldScroll = y > SCROLL_THRESHOLD;
-        if (shouldScroll !== header.classList.contains('scrolled')) {
-            header.classList.toggle('scrolled', shouldScroll);
-        }
-        ticking = false;
+    function setMobileMenu(open) {
+        mobileMenu.classList.toggle('show', open);
+        navbarToggler.setAttribute('aria-expanded', String(open));
+        mobileMenu.inert = !open;
     }
-
-    window.addEventListener('scroll', function() {
-        if (!ticking) {
-            window.requestAnimationFrame(onScroll);
-            ticking = true;
+    setMobileMenu(false);
+    window.matchMedia('(max-width: 992px)').addEventListener('change', () => setMobileMenu(false));
+    navbarToggler.addEventListener('click', () => {
+        setMobileMenu(!mobileMenu.classList.contains('show'));
+    });
+    document.addEventListener('click', event => {
+        if (!navbarToggler.contains(event.target)) setMobileMenu(false);
+        if (!catalog.contains(event.target)) setCatalog(false);
+    });
+    document.addEventListener('focusin', event => {
+        if (!catalog.contains(event.target)) setCatalog(false);
+        if (!mobileMenu.contains(event.target) && !navbarToggler.contains(event.target)) setMobileMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (!catalogPanel.inert) {
+            setCatalog(false);
+            catalogTrigger.focus();
         }
-    }, { passive: true });
-
-    // საწყისი მდგომარეობა
-    onScroll();
+        if (mobileMenu.classList.contains('show')) {
+            setMobileMenu(false);
+            navbarToggler.focus();
+        }
+    });
 
     // AUTOCOMPLETE ფუნქცია
     const searchInput = document.querySelector('.searchInput');

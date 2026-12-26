@@ -3,7 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\URL;
+use App\Models\Category;
+use Illuminate\Support\Facades\View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // 
+        View::composer(['layouts.app', 'partials.sliders'], function ($view) {
+            $view->with('storeCategories', once(fn () => Category::whereNotNull('slug')
+                ->get(['name', 'slug', 'image'])));
+        });
     }
 }

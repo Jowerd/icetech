@@ -65,6 +65,7 @@
         document.querySelectorAll('.btn-compare, .btn-compare-full').forEach(function (btn) {
             const active = ids.includes(parseInt(btn.dataset.id));
             btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
             const textEl = btn.querySelector('.compare-btn-text');
             if (textEl) textEl.textContent = active ? 'შედარებიდან ამოღება' : 'შედარებაში დამატება';
             btn.title = active ? 'შედარებიდან ამოღება' : 'შედარებაში დამატება';
@@ -77,7 +78,12 @@
         const items = document.getElementById('compareTrayItems');
         const count = document.getElementById('compareCount');
         const link  = document.getElementById('compareTrayLink');
-        if (!tray) return;
+        const shortcut = document.querySelector('.compare-shortcut');
+        if (shortcut) {
+            shortcut.href = list.length ? '/compare?ids=' + list.map(p => p.id).join(',') : '/compare';
+            shortcut.querySelector('span').textContent = list.length ? 'შედარება (' + list.length + ')' : 'შედარება';
+        }
+        if (!tray || document.querySelector('.cmp-page-header')) return;
 
         if (list.length === 0) {
             tray.classList.remove('show');
@@ -88,13 +94,22 @@
         count.textContent = list.length;
         link.href = '/compare?ids=' + list.map(p => p.id).join(',');
 
-        items.innerHTML = list.map(function (p) {
-            return '<div class="ctr-item">' +
-                '<img src="' + p.image + '" alt="">' +
-                '<span>' + p.name + '</span>' +
-                '<button onclick="compareRemove(' + p.id + ')" class="ctr-remove"><i class="bi bi-x"></i></button>' +
-            '</div>';
-        }).join('');
+        items.replaceChildren(...list.map(product => {
+            const item = document.createElement('div');
+            item.className = 'ctr-item';
+            const img = new Image();
+            img.alt = '';
+            img.src = product.image;
+            const label = document.createElement('span');
+            label.textContent = product.name;
+            const remove = document.createElement('button');
+            remove.className = 'ctr-remove';
+            remove.setAttribute('aria-label', product.name + ' — ამოღება');
+            remove.textContent = '×';
+            remove.onclick = () => compareRemove(product.id);
+            item.append(img, label, remove);
+            return item;
+        }));
     }
 
     function showToast(msg, type) {

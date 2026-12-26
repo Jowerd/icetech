@@ -284,6 +284,7 @@ class ProductController extends Controller
         $product->load('images');
 
         $similarProducts = Product::where('category_id', $product->category_id)
+            ->whereNotNull('slug')
             ->where('id', '!=', $product->id)
             ->latest()
             ->limit(10)

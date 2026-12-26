@@ -2,6 +2,7 @@
 <html lang="ka">
 <head>
     <meta charset="UTF-8">
+    <meta name="color-scheme" content="light">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     
     <!-- მთავარი SEO მეტა ტეგები -->
@@ -41,7 +42,7 @@
         "name": "ICETECH",
         "description": "ყველაფერი შენი კომერციული საქმიანობისთვის",
         "url": "{{ url('/') }}",
-        "logo": "{{ asset('favicon.svg') }}",
+        "logo": "{{ asset('images/icetech-logo-transparent.png') }}",
         "image": "{{ asset('images/icetech-og-image.jpg') }}",
         "telephone": "+995 511 55 58 88",
         "email": "info@icetech.ge",
@@ -60,15 +61,14 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/images/icetech-96.png" sizes="96x96" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/icetech-180.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/fonts/BPGMrgvlovaniCaps2010.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    <link rel="preload" href="/fonts/noto-georgian.woff2" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ asset('css/chat.css?v='    . filemtime(public_path('css/chat.css'))) }}">
     <link rel="stylesheet" href="{{ asset('css/compare.css?v=' . filemtime(public_path('css/compare.css'))) }}">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/storefront.css?v=' . filemtime(public_path('css/storefront.css'))) }}">
 <!-- Google tag (gtag.js) with Consent Mode -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0VJEBWMJL1"></script>
 <script>
@@ -92,42 +92,61 @@
 </head>
 <body>
     
-    <!-- ჰედერი -->
+    <div class="utility">
+        <div class="container">
+            <a href="{{ route('contact') }}"><i class="bi bi-geo-alt"></i> ხაშური, ბორჯომის ქუჩა №2</a>
+            <span><i class="bi bi-clock"></i> ორშ – შაბ &nbsp; 10:00 – 18:00</span>
+            <nav aria-label="ინფორმაცია">
+                <a href="{{ route('about') }}">ჩვენს შესახებ</a>
+                <a href="{{ route('blog.index') }}">ბლოგი</a>
+                <a href="{{ route('contact') }}">კონტაქტი</a>
+            </nav>
+        </div>
+    </div>
     <header class="header">
         <div class="container header-row">
-            <!-- ბრენდი -->
-            <a class="navbar-brand" href="{{ route('home') }}" aria-label="ICETECH მთავარი გვერდი">ICETECH</a>
-
-            <!-- დესკტოპის ნავიგაცია -->
-            <nav class="main-nav" aria-label="მთავარი ნავიგაცია">
-                <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">მთავარი</a>
-                <a class="nav-link {{ request()->routeIs('products*') ? 'active' : '' }}" href="{{ route('products') }}">პროდუქცია</a>
-                <a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">ჩვენს შესახებ</a>
-                <a class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">კონტაქტი</a>
-            </nav>
-
+            <a class="navbar-brand" href="{{ route('home') }}" aria-label="ICETECH მთავარი გვერდი">@include('partials.identity')</a>
+            <div class="catalog-menu">
+                <button type="button" class="catalog-trigger" aria-expanded="false" aria-controls="catalogPanel"><i class="bi bi-grid"></i>კატალოგი<i class="bi bi-chevron-down"></i></button>
+                <nav id="catalogPanel" class="catalog-panel" inert aria-label="კატეგორიები">
+                    <a href="{{ route('products') }}">ყველა პროდუქტი <i class="bi bi-arrow-right"></i></a>
+                    @foreach($storeCategories as $item)
+                        <a href="{{ route('category.products', $item->slug) }}">
+                            @if($item->image)<img src="{{ asset('storage/' . $item->image) }}" alt="" loading="lazy">@endif
+                            {{ $item->name }}
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
             <!-- ძიება -->
             <form action="{{ route('products.search') }}" method="GET" class="search-form" role="search" aria-label="პროდუქტის ძიება">
                 <div class="search-wrapper">
-                    <span class="search-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
-                    <input class="form-control searchInput" type="search" name="query" placeholder="პროდუქტის ძიება..." aria-label="Search" required autocomplete="off">
+
+                    <input class="form-control searchInput" type="search" name="query" placeholder="პროდუქტის ძიება..." aria-label="პროდუქტის ძიება" required autocomplete="off">
                     <button class="search-button" type="submit" aria-label="მოძებნე">
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        <i class="bi bi-search" aria-hidden="true"></i>
                     </button>
                     <div class="search-suggestions" id="searchSuggestions"></div>
                 </div>
             </form>
 
-            <!-- მობილური მენიუს ღილაკი -->
-            <button class="navbar-toggler" type="button" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
+
+            <a class="compare-shortcut" href="{{ route('products.compare') }}" aria-label="შედარება">
+                <i class="bi bi-arrow-left-right"></i><span>შედარება</span>
+            </a>
+            <a class="call-shortcut" href="tel:+995511555888" aria-label="დარეკვა +995 511 555 888">
+                <i class="bi bi-telephone"></i><span><small>დაგვირეკეთ</small>511 555 888</span>
+            </a>
+            <button class="navbar-toggler" type="button" aria-label="მენიუ" aria-expanded="false" aria-controls="mobileMenu">
+                <i class="bi bi-list"></i>
             </button>
         </div>
     </header>
 
     <!-- მობილური მენიუ -->
-    <div class="mobile-menu">
+    <div class="mobile-menu" id="mobileMenu">
         <ul class="list-unstyled m-0">
+            <li><a class="nav-link" href="{{ route('blog.index') }}"><i class="bi bi-journal-text me-2"></i>ბლოგი</a></li>
             <li>
                 <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
                     <i class="bi bi-house-door me-2" aria-hidden="true"></i>მთავარი
@@ -168,8 +187,8 @@
     <div class="container">
         <div class="row">
             <div class="col-md-4">
-                <div class="footer-brand">ICETECH</div>
-                <p>შენი კომერციული საქმიანობის მხარდამჭერი.</p>
+                <a href="{{ route('home') }}" class="footer-brand">@include('partials.identity')</a>
+                <p>კომერციული ტექნიკა და ინვენტარი სამზარეულოსა და სავაჭრო სივრცისთვის.</p>
             </div>
             <div class="col-md-4">
                 <h5 class="mb-3">სწრაფი ბმულები</h5>
@@ -178,6 +197,7 @@
                     <li><a href="{{ route('products') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> პროდუქცია</a></li>
                     <li><a href="{{ route('about') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> ჩვენს შესახებ</a></li>
                     <li><a href="{{ route('contact') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> კონტაქტი</a></li>
+                    <li><a href="{{ route('blog.index') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> ბლოგი</a></li>
                     <li><a href="{{ route('return-policy') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> დაბრუნების პოლიტიკა</a></li>
                 </ul>
             </div>
@@ -186,9 +206,9 @@
                 <div class="footer-contact">
                     <p><i class="bi bi-envelope-fill" aria-hidden="true"></i> <a href="mailto:info@icetech.ge">info@icetech.ge</a></p>
                     <p><i class="bi bi-telephone-fill" aria-hidden="true"></i> <a href="tel:+995511555888">+995 511 555 888</a></p>
-                    <p><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>ხაშური,ბორჯომის ქუჩა #2</p>
+                    <p><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>ხაშური, ბორჯომის ქუჩა №2</p>
                     <a href="https://www.facebook.com/profile.php?id=61578383425424" class="text-white me-3" aria-label="Facebook"><i class="bi bi-facebook fs-5" aria-hidden="true"></i></a>
-                    <a href="#" class="text-white me-3" aria-label="Instagram"><i class="bi bi-instagram fs-5" aria-hidden="true"></i></a>
+
                 </div>
             </div>
         </div>
@@ -212,8 +232,7 @@
 <div class="cookie-banner" id="cookieBanner">
     <div class="cookie-content">
         <div class="cookie-text">
-            <h5><i class="bi bi-info-circle me-2"></i>Cookies</h5>
-            <p>ჩვენ ვიყენებთ ქუქებს საიტის მუშაობის გასაუმჯობესებლად და თქვენი გამოცდილების პერსონალიზებისთვის. საიტის გამოყენებით თქვენ ეთანხმებით ქუქების გამოყენებას.</p>
+            <p>ქუქებს ვიყენებთ საიტის მუშაობის გასაანალიზებლად და გასაუმჯობესებლად.</p>
         </div>
         <div class="cookie-actions">
             <button class="cookie-btn cookie-btn-accept" onclick="acceptCookies()">

@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="{{ asset('css/layout.css?v=' . filemtime(public_path('css/layout.css'))) }}">
     <style>
         .blog-section {
-            padding: 40px 0;
+            padding-bottom: 40px;
         }
 
         .blog-header {
@@ -116,7 +116,7 @@
     ['label' => 'პროფესიონალური რჩევები', 'url' => '']
 ]])
 <div class="blog-section">
-    <h2 class="blog-header">პროფესიონალური რჩევები</h2>
+    <h1 class="blog-header">პროფესიონალური რჩევები</h1>
 
     @if($posts->isEmpty())
         <p class="text-muted">ჯერჯერობით რჩევები არ არის დამატებული.</p>
@@ -127,7 +127,7 @@
                     preg_match_all('/\S+/u', strip_tags($post->content), $_bm);
                     $mins = max(1, (int) ceil(count($_bm[0]) / 180));
                 @endphp
-                <div class="col-md-6 col-lg-4 mb-4">
+                <div class="col-md-6 {{ $posts->count() > 2 ? 'col-lg-4' : '' }} mb-4">
                     <a href="{{ route('blog.show', $post->slug) }}" class="text-decoration-none">
                     <div class="blog-card">
                         @if($post->image)

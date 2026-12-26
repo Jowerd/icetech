@@ -18,28 +18,38 @@ class SlideController extends Controller
 
     public function create()
     {
-        return view('admin.slides.form', ['slide' => new Slide]);
+        $slide = new Slide(['order' => min(255, (Slide::max('order') ?? -1) + 1)]);
+        return view('admin.slides.form', compact('slide'));
     }
 
-    public function store(Request $request)
+    private function slideData(Request $request): array
     {
         $data = $request->validate([
             'title'       => 'required|string|max:255',
-            'description' => 'nullable|string|max:500',
+            'description' => 'nullable|string|max:255',
             'button_text' => 'nullable|string|max:100',
-            'button_url'  => 'nullable|string|max:500',
-            'order'       => 'nullable|integer|min:0',
+            'button_url'  => ['nullable', 'string', 'max:255', 'regex:~^(?:/(?!/)|https?://|#)~i'],
+            'order'       => 'nullable|integer|min:0|max:255',
             'is_active'   => 'nullable|boolean',
-            'image'       => 'nullable|image|max:4096',
+            'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ], [
+            'button_url.regex' => 'გამოიყენეთ შიდა ბმული / ნიშნით ან სრული მისამართი https:// პრეფიქსით.',
+            'image.max' => 'სურათის ზომა არ უნდა აღემატებოდეს 4 მბ-ს.',
         ]);
 
+        $data['order'] = $data['order'] ?? 0;
+        $data['is_active'] = $request->boolean('is_active');
+        unset($data['image']);
         if ($request->hasFile('image')) {
             $data['image'] = (new ImageService())->storeAsWebp($request->file('image'), 'slides');
         }
 
-        $data['is_active'] = $request->boolean('is_active', true);
+        return $data;
+    }
 
-        Slide::create($data);
+    public function store(Request $request)
+    {
+        Slide::create($this->slideData($request));
 
         return redirect()->route('admin.slides.index')->with('success', 'სლაიდი წარმატებით დაემატა!');
     }
@@ -51,26 +61,12 @@ class SlideController extends Controller
 
     public function update(Request $request, Slide $slide)
     {
-        $data = $request->validate([
-            'title'       => 'required|string|max:255',
-            'description' => 'nullable|string|max:500',
-            'button_text' => 'nullable|string|max:100',
-            'button_url'  => 'nullable|string|max:500',
-            'order'       => 'nullable|integer|min:0',
-            'is_active'   => 'nullable|boolean',
-            'image'       => 'nullable|image|max:4096',
-        ]);
+        $previousImage = $slide->image;
+        $slide->update($this->slideData($request));
 
-        if ($request->hasFile('image')) {
-            if ($slide->image) {
-                Storage::disk('public')->delete($slide->image);
-            }
-            $data['image'] = (new ImageService())->storeAsWebp($request->file('image'), 'slides');
+        if ($previousImage && $previousImage !== $slide->image) {
+            Storage::disk('public')->delete($previousImage);
         }
-
-        $data['is_active'] = $request->boolean('is_active', true);
-
-        $slide->update($data);
 
         return redirect()->route('admin.slides.index')->with('success', 'სლაიდი წარმატებით განახლდა!');
     }

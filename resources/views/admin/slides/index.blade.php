@@ -4,10 +4,10 @@
 @section('content')
 <div class="container-fluid px-0 px-md-2">
 
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4 pb-3 border-bottom">
         <div>
             <h4 class="fw-bold text-dark mb-1">ბანერის სლაიდები</h4>
-            <p class="text-muted small mb-0">მართეთ მთავარი გვერდის hero სლაიდები</p>
+            <p class="text-muted small mb-0">საწყისი ბანერის შემდეგ აქტიური სლაიდები ყოველ 6 წამში იცვლება.</p>
         </div>
         <a href="{{ route('admin.slides.create') }}" class="btn btn-primary rounded-1 fw-bold px-4 shadow-sm small">
             <i class="bi bi-plus-lg me-1"></i> ახალი სლაიდი
@@ -34,10 +34,10 @@
             @foreach($slides as $slide)
             <div class="col-12">
                 <div class="card border rounded-1 shadow-none bg-white">
-                    <div class="card-body p-3 d-flex align-items-center gap-3">
+                    <div class="card-body p-3 d-flex flex-wrap align-items-center gap-3">
 
                         {{-- სლაიდის ნომერი --}}
-                        <div class="slide-order-badge">{{ $slide->order ?: $loop->iteration }}</div>
+                        <div class="slide-order-badge">{{ $slide->order }}</div>
 
                         {{-- სურათი --}}
                         <div class="slide-thumb">
@@ -49,7 +49,7 @@
                         </div>
 
                         {{-- ინფო --}}
-                        <div class="flex-grow-1 min-w-0">
+                        <div class="flex-grow-1 min-w-0" style="flex-basis: 200px; max-width: 100%">
                             <div class="d-flex align-items-center gap-2 mb-1">
                                 <span class="fw-bold text-dark text-truncate">{{ $slide->title }}</span>
                                 @if($slide->is_active)

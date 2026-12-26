@@ -1,224 +1,160 @@
 @php
     $bc = [['label' => 'პროდუქცია', 'url' => route('products')]];
-    if ($product->category) {
+    if ($product->category?->slug) {
         $bc[] = ['label' => $product->category->name, 'url' => route('category.products', $product->category->slug)];
     }
     $bc[] = ['label' => $product->name, 'url' => ''];
+
+    $images = collect([$product->image])->merge($product->images->pluck('image'))
+        ->filter()->unique()->map(fn ($path) => asset('storage/' . $path))->values();
+    $mainImage = $images->first() ?? asset('images/og-welcome-image.png');
+    $country = strtoupper($product->supplier_country ?? '');
 @endphp
-<div class="pt-3">
-    @include('partials.breadcrumb', ['crumbs' => $bc])
-</div>
 
-{{-- პროდუქტის მთავარი კონტეინერი --}}
-<div class="product-page-container">
-    <div class="product-main-content">
-        <div class="row g-4 product-details-row">
+@include('partials.breadcrumb', ['crumbs' => $bc])
 
-            {{-- პირველი სვეტი (დესკტოპზე მარცხენა, მობილურზე ზედა) --}}
-            <div class="col-12 col-lg-7 order-lg-1 d-flex flex-column">
-
-                {{-- პროდუქტის სურათი + გალერეა --}}
-                @php
-                    $mainImage    = $product->image ? asset('storage/' . $product->image) : asset('default-product.png');
-                    $galleryImages = $product->images ?? collect();
-                    $allImages    = collect([['src' => $mainImage, 'alt' => $product->name]])
-                        ->concat($galleryImages->map(fn($img) => ['src' => asset('storage/' . $img->image), 'alt' => $product->name]));
-                @endphp
-
-                <div class="product-image-wrapper card shadow-sm mb-2">
-                    <img
-                        id="productMainImage"
-                        src="{{ $mainImage }}"
-                        alt="{{ $product->name }}"
-                        class="img-fluid rounded product-image"
-                    >
-                    <div class="product-views">
-                        <i class="bi bi-eye-fill"></i> {{ number_format($product->views_count ?? 0) }} ნახვა
-                    </div>
-                </div>
-
-                @if($allImages->count() > 1)
-                <div class="product-gallery-thumbs mb-4">
-                    @foreach($allImages as $i => $img)
-                        <button type="button"
-                                class="gallery-thumb {{ $i === 0 ? 'active' : '' }}"
-                                data-src="{{ $img['src'] }}"
-                                title="{{ $img['alt'] }}">
-                            <img src="{{ $img['src'] }}" alt="{{ $img['alt'] }}" loading="lazy">
-                        </button>
-                    @endforeach
-                </div>
-                @endif
-
-                {{-- პროდუქტის მახასიათებლები (მხოლოდ დესკტოპი) --}}
-                @if($product->features_text)
-                    <div class="product-features-section card mb-4 p-3 shadow-sm d-none d-lg-block">
-                        <h4 class="card-title mb-3 feature-section-title">
-                            <i class="bi bi-card-list me-2"></i> პროდუქტის მახასიათებლები
-                        </h4>
-                        <ul class="features-list list-unstyled mb-0">
-                            @foreach(explode("\n", $product->features_text) as $line)
-                                @if(trim($line))
-                                    @php
-                                        $parts = str_contains($line, ':') ? explode(':', $line, 2) : [null, $line];
-                                        $name  = trim($parts[0]);
-                                        $value = trim($parts[1]);
-                                    @endphp
-                                    <li class="feature-item mb-2 d-flex justify-content-between align-items-baseline">
-                                        @if($name)
-                                            <span class="feature-name fw-semibold text-muted">{{ $name }}:</span>
-                                        @endif
-                                        <span class="feature-value text-end">{{ $value }}</span>
-                                    </li>
-                                @endif
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
+<section class="product-overview" aria-labelledby="product-name">
+    <div class="product-gallery">
+        <button type="button" class="photo-stage" aria-label="ფოტოს გადიდება" aria-haspopup="dialog">
+            <img id="productMainImage" src="{{ $mainImage }}" alt="{{ $product->name }}" fetchpriority="high">
+            <span class="photo-expand"><i class="bi bi-arrows-fullscreen"></i></span>
+        </button>
+        @if($images->count() > 1)
+            <div class="product-gallery-thumbs">
+                @foreach($images as $src)
+                    <button type="button" class="gallery-thumb" data-src="{{ $src }}"
+                            aria-label="ფოტო {{ $loop->iteration }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                        <img src="{{ $src }}" alt="" loading="lazy">
+                    </button>
+                @endforeach
             </div>
+        @endif
+        <dialog class="photo-dialog" aria-label="{{ $product->name }}">
+            <button type="button" class="photo-close" aria-label="დახურვა" autofocus><i class="bi bi-x-lg"></i></button>
+            <img alt="{{ $product->name }}">
+            @if($images->count() > 1)
+                <button type="button" class="photo-prev" aria-label="წინა ფოტო"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="photo-next" aria-label="შემდეგი ფოტო"><i class="bi bi-chevron-right"></i></button>
+            @endif
+        </dialog>
+    </div>
 
-            {{-- მეორე სვეტი (დესკტოპზე მარჯვენა, მობილურზე მეორე) --}}
-            <div class="col-12 col-lg-5 order-lg-2">
-                <div class="product-info-panel">
+    <div class="product-info-panel">
+        <div class="product-context">
+            @if($product->category?->slug)
+                <a href="{{ route('category.products', $product->category->slug) }}">{{ $product->category->name }}</a>
+            @endif
+            <span><i class="bi bi-eye"></i> {{ number_format($product->views_count ?? 0) }} ნახვა</span>
+        </div>
+        <h1 id="product-name" class="product-title">{{ $product->name }}</h1>
+        <div class="product-meta">
+            @if($country)
+                <span class="product-origin"><img src="https://flagcdn.com/24x18/{{ strtolower($country) }}.png" width="20" height="15" alt="">
+                    {{ config('countries.list')[$country] ?? $country }}</span>
+            @endif
+            @include('partials.condition-badge', ['condition' => $product->condition])
+        </div>
+        <div class="product-offer">
+            <p class="product-price">₾ {{ number_format($product->price, 2) }}</p>
+            <span class="stock-status {{ $product->in_stock ? '' : 'unavailable' }}">
+                {{ $product->in_stock ? 'მარაგშია' : 'არ არის მარაგში' }}
+            </span>
+        </div>
+        <div class="purchase-help">
+            <a class="action-link" href="tel:+995511555888"><i class="bi bi-telephone"></i> 511 555 888</a>
+            <a class="action-link" href="https://wa.me/995511555888?text={{ rawurlencode('გამარჯობა, მაინტერესებს ' . $product->name . ' ' . request()->url()) }}" rel="noopener" target="_blank"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        </div>
+        <div class="product-tools">
+            <button class="btn-compare-full"
+                onclick="compareToggle(this)"
+                data-id="{{ $product->id }}"
+                data-slug="{{ $product->slug }}"
+                data-name="{{ $product->name }}"
+                data-image="{{ $mainImage }}"
+                data-price="{{ number_format($product->price, 2) }}"
+                title="შედარებაში დამატება">
+                <i class="bi bi-arrow-left-right me-2"></i>
+                <span class="compare-btn-text">შედარებაში დამატება</span>
+            </button>
 
-                    {{-- პროდუქტის სახელი --}}
-                    <h1 class="product-title mb-3">{{ $product->name }}</h1>
-
-                    {{-- ფასი და დროშა --}}
-                    <div class="price-flag-container">
-                        <h3 class="product-price mb-0">₾ {{ number_format($product->price, 2) }}</h3>
-                        <span class="country-flag" title="მწარმოებელი ქვეყანა: {{ config('countries.list')[strtoupper($product->supplier_country)] ?? $product->supplier_country }}">
-                            <img src="https://flagcdn.com/24x18/{{ strtolower($product->supplier_country) }}.png"
-                                 alt="{{ $product->supplier_country }} Flag"
-                                 class="country-flag-img shadow-sm">
-                        </span>
-                    </div>
-
-                    {{-- მდგომარეობა + მარაგი --}}
-                    <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
-                        @if($product->condition)
-                            <div class="product-condition-display mb-0">
-                                <strong>მდგომარეობა:</strong>
-                                <span class="condition-value">
-                                    @if($product->condition == 'new') ახალი
-                                    @elseif($product->condition == 'used') მეორადი
-                                    @elseif($product->condition == 'like_new') ახალივით
-                                    @else {{ $product->condition }}
-                                    @endif
-                                </span>
-                            </div>
-                        @endif
-                        @if($product->in_stock)
-                            <span class="badge rounded-pill px-3 py-2" style="background:#e8f8fb; color:#0f7d94; font-size:0.8rem; border:1px solid #b8eaf3;">
-                                <i class="bi bi-check-circle-fill me-1"></i>მარაგშია
-                            </span>
-                        @else
-                            <span class="badge rounded-pill px-3 py-2" style="background:#fff3f3; color:#c0392b; font-size:0.8rem; border:1px solid #f5c6c6;">
-                                <i class="bi bi-x-circle-fill me-1"></i>არ არის მარაგში
-                            </span>
-                        @endif
-                    </div>
-
-                    {{-- პროდუქტის აღწერა --}}
-                    <div class="product-description-wrapper description-collapsed mb-3">
-                        <div class="product-description">
-                            {!! $product->description !!}
-                        </div>
-                        <div class="description-gradient"></div>
-                    </div>
-
-                    <button class="show-more-description mb-4">
-                        <span class="show-more-description-text">სრულად ნახვა</span>
-                        <span class="show-less-description-text">ნაკლები</span>
+            {{-- გაზიარების ღილაკები --}}
+            <div class="social-share-buttons">
+                <div class="share-buttons-container">
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
+                       target="_blank" rel="noopener"
+                       class="share-button facebook-share" title="გააზიარეთ Facebook-ზე">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://wa.me/?text={{ urlencode($product->name . ' - ' . request()->url()) }}"
+                       target="_blank" rel="noopener"
+                       class="share-button whatsapp-share" title="გააზიარეთ WhatsApp-ზე">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                    <a href="https://t.me/share/url?url={{ urlencode(request()->url()) }}&text={{ urlencode($product->name) }}"
+                       target="_blank" rel="noopener"
+                       class="share-button telegram-share" title="გააზიარეთ Telegram-ზე">
+                        <i class="fab fa-telegram-plane"></i>
+                    </a>
+                    <button class="share-button copy-link" data-url="{{ request()->url() }}" title="ბმულის კოპირება">
+                        <i class="fas fa-link"></i>
                     </button>
-
-                    {{-- პროდუქტის მახასიათებლები (მხოლოდ მობილური) --}}
-                    @if($product->features_text)
-                        <div class="product-features-section card mb-4 p-3 shadow-sm d-block d-lg-none">
-                            <h4 class="card-title mb-3 feature-section-title">
-                                <i class="bi bi-card-list me-2"></i> პროდუქტის მახასიათებლები
-                            </h4>
-                            <ul class="features-list list-unstyled mb-0">
-                                @foreach(explode("\n", $product->features_text) as $line)
-                                    @if(trim($line))
-                                        @php
-                                            $parts = str_contains($line, ':') ? explode(':', $line, 2) : [null, $line];
-                                            $name  = trim($parts[0]);
-                                            $value = trim($parts[1]);
-                                        @endphp
-                                        <li class="feature-item mb-2 d-flex justify-content-between align-items-baseline">
-                                            @if($name)
-                                                <span class="feature-name fw-semibold text-muted">{{ $name }}:</span>
-                                            @endif
-                                            <span class="feature-value text-end">{{ $value }}</span>
-                                        </li>
-                                    @endif
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    {{-- შედარების ღილაკი --}}
-                    <button class="btn-compare-full mb-3"
-                        onclick="compareToggle(this)"
-                        data-id="{{ $product->id }}"
-                        data-slug="{{ $product->slug }}"
-                        data-name="{{ $product->name }}"
-                        data-image="{{ $product->image ? asset('storage/'.$product->image) : asset('default-product.png') }}"
-                        data-price="{{ number_format($product->price, 2) }}"
-                        title="შედარებაში დამატება">
-                        <i class="bi bi-arrow-left-right me-2"></i>
-                        <span class="compare-btn-text">შედარებაში დამატება</span>
-                    </button>
-
-                    {{-- გაზიარების ღილაკები --}}
-                    <div class="social-share-buttons card p-3 shadow-sm mb-4">
-                        <p class="share-title mb-2 fw-semibold">გააზიარე პროდუქტი:</p>
-                        <div class="share-buttons-container">
-                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
-                               target="_blank"
-                               class="share-button facebook-share" title="გააზიარეთ Facebook-ზე">
-                                <i class="fab fa-facebook-f"></i>
-                            </a>
-                            <a href="https://wa.me/?text={{ urlencode($product->name . ' - ' . request()->url()) }}"
-                               target="_blank"
-                               class="share-button whatsapp-share" title="გააზიარეთ WhatsApp-ზე">
-                                <i class="fab fa-whatsapp"></i>
-                            </a>
-                            <a href="https://t.me/share/url?url={{ urlencode(request()->url()) }}&text={{ urlencode($product->name) }}"
-                               target="_blank"
-                               class="share-button telegram-share" title="გააზიარეთ Telegram-ზე">
-                                <i class="fab fa-telegram-plane"></i>
-                            </a>
-                            <button class="share-button copy-link" data-url="{{ request()->url() }}" title="ბმულის კოპირება">
-                                <i class="fas fa-link"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    {{-- პროდუქტის ვიდეო --}}
-                    @if($product->video_link)
-                        <div class="product-video text-center mb-4">
-                            <a href="{{ $product->video_link }}" target="_blank" class="btn btn-primary product-video-link w-100 py-2">
-                                <i class="bi bi-play-circle-fill me-2"></i> ნახეთ პროდუქტის ვიდეო
-                            </a>
-                        </div>
-                    @endif
-
                 </div>
             </div>
         </div>
+        @if($product->video_link)
+            <a href="{{ $product->video_link }}" target="_blank" rel="noopener" class="product-video-link">
+                <i class="bi bi-play-circle"></i> ნახეთ პროდუქტის ვიდეო
+            </a>
+        @endif
     </div>
-</div>
+</section>
+
+@if($product->features_text || $product->description)
+    <div class="product-information">
+        @if($product->features_text)
+            <section>
+                <h2>მახასიათებლები</h2>
+                <dl class="specifications">
+                    @foreach(explode("\n", $product->features_text) as $line)
+                        @continue(!trim($line))
+                        @php
+                            [$name, $value] = str_contains($line, ':') ? explode(':', $line, 2) : ['', $line];
+                        @endphp
+                        <div>
+                            @if(trim($name))<dt>{{ trim($name) }}</dt>@endif
+                            <dd>{{ trim($value) }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </section>
+        @endif
+        @if($product->description)
+            <section>
+                <h2>აღწერა</h2>
+                <div class="product-description" id="product-description">
+                    <div class="description-content">{!! $product->description !!}</div>
+                </div>
+                <button type="button" class="show-more-description" aria-expanded="false" aria-controls="product-description" hidden>
+                    <span>კითხვის გაგრძელება</span> <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                </button>
+            </section>
+        @endif
+    </div>
+@endif
+
+@if($similarProducts->isNotEmpty())
+    @include('partials.product-slider', [
+        'variant' => 'similar',
+        'heading' => 'მსგავსი პროდუქტები',
+        'allUrl' => $product->category?->slug ? route('category.products', $product->category->slug) : route('products'),
+        'items' => $similarProducts,
+    ])
+@endif
 
 {{-- =========================================
      შეფასებები
 ========================================= --}}
 @php
-    $productReviews = $product->reviews()->get();
-    $avgRating      = $productReviews->avg('rating');
-    $totalReviews   = $productReviews->count();
     $starCounts     = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
     foreach ($productReviews as $r) { $starCounts[$r->rating] = ($starCounts[$r->rating] ?? 0) + 1; }
 @endphp
@@ -231,9 +167,11 @@
         {{-- სექციის სათაური --}}
         <div class="prs-top">
             <h2 class="prs-heading">მომხმარებელთა შეფასებები</h2>
-            <button class="prs-write-btn" data-bs-toggle="modal" data-bs-target="#productReviewModal">
-                <i class="bi bi-pencil-square me-2"></i>შეფასების დატოვება
-            </button>
+            @if($totalReviews > 0)
+                <button class="prs-write-btn" data-bs-toggle="modal" data-bs-target="#productReviewModal">
+                    <i class="bi bi-pencil-square me-2"></i>შეფასების დატოვება
+                </button>
+            @endif
         </div>
 
         @if($totalReviews > 0)
@@ -411,69 +349,3 @@
     });
 })();
 </script>
-
-{{-- =========================================
-     მსგავსი პროდუქტები
-========================================= --}}
-@if(isset($similarProducts) && $similarProducts->count() > 0)
-<div class="similar-products-section py-5">
-    <div>
-        <h3 class="section-title mb-4 text-center">მსგავსი პროდუქტები</h3>
-
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3 similar-products-container">
-            @foreach($similarProducts as $key => $similarProduct)
-                @php
-                    $countryCode = strtolower($similarProduct->supplier_country);
-                    $conditionMap = [
-                        'new'      => ['bg-success',          'ახალი',    'bi-star-fill'],
-                        'like_new' => ['bg-info text-dark',   'ახალივით', 'bi-star-half'],
-                        'used'     => ['bg-secondary',        'მეორადი',  'bi-tag-fill'],
-                    ];
-                    [$conditionClass, $conditionText, $conditionIcon] =
-                        $conditionMap[$similarProduct->condition] ?? ['bg-secondary', 'მეორადი', 'bi-tag-fill'];
-                @endphp
-
-                <div class="col product-col {{ $key >= 5 ? 'hidden-desktop' : '' }} {{ $key >= 2 ? 'hidden-mobile' : '' }}">
-                    <a href="{{ route('products.show', ['product' => $similarProduct->slug]) }}"
-                       class="product-card card h-100 shadow-sm">
-
-                        <div class="product-image-box">
-                            <span class="badge {{ $conditionClass }} condition-badge shadow-sm">
-                                <i class="bi {{ $conditionIcon }} me-1"></i>{{ $conditionText }}
-                            </span>
-                            <img
-                                src="{{ $similarProduct->image ? asset('storage/' . $similarProduct->image) : asset('default-product.png') }}"
-                                alt="{{ $similarProduct->name }}"
-                                class="product-card-image"
-                                loading="lazy"
-                            >
-                        </div>
-
-                        <div class="product-card-info">
-                            <div class="product-card-country">
-                                <img src="https://flagcdn.com/w40/{{ $countryCode }}.png" alt="{{ $countryCode }}">
-                                <span>{{ strtoupper($similarProduct->supplier_country) }}</span>
-                            </div>
-                            <h5 class="product-card-title">{{ $similarProduct->name }}</h5>
-                            <div class="product-card-footer">
-                                <p class="product-card-price">₾ {{ number_format($similarProduct->price, 2) }}</p>
-                                <i class="bi bi-arrow-right-circle-fill product-card-arrow"></i>
-                            </div>
-                        </div>
-
-                    </a>
-                </div>
-            @endforeach
-        </div>
-
-        @if($similarProducts->count() > 5)
-        <div class="text-center mt-5">
-            <button class="btn btn-outline-primary rounded-pill px-4 py-2 show-more-products">
-                <span class="show-more-text">მეტის ნახვა <i class="bi bi-chevron-down ms-2"></i></span>
-                <span class="show-less-text">ნაკლების ნახვა <i class="bi bi-chevron-up ms-2"></i></span>
-            </button>
-        </div>
-        @endif
-    </div>
-</div>
-@endif

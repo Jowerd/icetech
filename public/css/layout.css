@@ -12,108 +12,20 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: rgb(248, 244, 244);
-    font-family: 'BPG Mrgvlovani', Tahoma, Arial, sans-serif;
-    max-width: 100%;
-    padding-top: 72px;
-    transition: padding-top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@font-face {
-  font-family: 'BPG Mrgvlovani';
-  src: url('/fonts/BPGMrgvlovaniCaps2010.woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-
-/* ===================================================================
-   ჰედერი — ერთრიგიანი, სოლიდური
-=================================================================== */
 .header {
-    background-color: #1a365d;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1030;
     width: 100%;
-    height: 72px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-    transition: height 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-                box-shadow 0.28s ease;
+    z-index: 1030;
 }
-
-.header.scrolled {
-    height: 60px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-}
-
 .header-row {
     display: flex;
     align-items: center;
-    gap: 24px;
     height: 100%;
 }
+.header .navbar-brand { padding: 0; margin: 0; }
 
-/* ბრენდი */
-.navbar-brand {
-    font-weight: 700;
-    font-size: 26px;
-    color: #fff !important;
-    letter-spacing: 0.8px;
-    text-decoration: none;
-    flex-shrink: 0;
-    line-height: 1;
-    padding: 0;
-    margin: 0;
-    transition: color 0.2s ease, transform 0.2s ease;
-}
-.navbar-brand:hover { color: #00a4bd !important; }
-.header.scrolled .navbar-brand { font-size: 23px; }
-
-/* ნავიგაცია */
-.main-nav {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    flex: 1;
-}
-.main-nav .nav-link {
-    position: relative;
-    color: rgba(255, 255, 255, 0.85) !important;
-    font-size: 13px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding: 8px 14px !important;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: color 0.18s, background 0.18s;
-    white-space: nowrap;
-}
-.main-nav .nav-link:hover {
-    color: #fff !important;
-    background: rgba(255, 255, 255, 0.08);
-}
-.main-nav .nav-link.active {
-    color: #fff !important;
-    background: rgba(0, 164, 189, 0.18);
-    font-weight: 600;
-}
-.main-nav .nav-link.active::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 14px;
-    right: 14px;
-    height: 2px;
-    background: #00a4bd;
-    border-radius: 2px;
-}
-
-/* ძიება */
+/* Search */
 .search-form {
     position: relative;
     flex: 0 0 auto;
@@ -144,8 +56,8 @@ body {
     outline: none;
 }
 .form-control.searchInput::placeholder {
-    color: #718096;
-    font-weight: 400;
+    color: #617388;
+    font-weight: inherit;
 }
 .search-icon {
     position: absolute;
@@ -382,11 +294,14 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    padding-top: 30px;
+    --page-gap: 16px;
+    padding-top: var(--page-gap);
     padding-bottom: 30px;
 }
+@media (max-width: 992px) {
+    .content-wrapper { --page-gap: 12px; }
+}
 .content-wrapper.full-width-page {
-    padding-top: 0;
     padding-bottom: 0;
 }
 
@@ -437,7 +352,6 @@ body {
 .mobile-menu .nav-link.active {
     color: #fff !important;
     background: rgba(0, 164, 189, 0.18);
-    font-weight: 600;
 }
 
 /* Toggler */
@@ -453,16 +367,6 @@ body {
     transition: background 0.2s ease;
 }
 .navbar-toggler:hover { background: rgba(255, 255, 255, 0.2); }
-.navbar-toggler-icon {
-    display: block;
-    width: 22px;
-    height: 22px;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 22px;
-}
-
 /* Suggestions უფრო მაღლა */
 .search-suggestions {
     background: #fff;
@@ -470,70 +374,14 @@ body {
     border-top: none;
 }
 
-/* ===================================================================
-   ტაბლეტი / ვიწრო დესკტოპი
-=================================================================== */
-@media (max-width: 1100px) {
-    .header-row { gap: 14px; }
-    .main-nav .nav-link {
-        padding: 8px 10px !important;
-        font-size: 12px;
-        letter-spacing: 0.3px;
-    }
-    .search-form { width: 240px; }
-}
-
-/* ===================================================================
-   მობილური (≤992px) — ნავიგაცია იმალება, მენიუ slide-down
-=================================================================== */
 @media (max-width: 992px) {
-    body { padding-top: 124px; }
-    .header { height: 124px; }
-    .header.scrolled { height: 60px; }
-    .header.scrolled .search-form { display: none; }
-
-    .header-row {
-        display: grid;
-        grid-template-areas:
-            "brand toggler"
-            "search search";
-        grid-template-columns: 1fr auto;
-        grid-template-rows: 44px 44px;
-        gap: 8px 12px;
-        align-items: center;
-        padding: 8px 0;
-    }
-    .navbar-brand { grid-area: brand; align-self: center; }
-    .navbar-toggler { grid-area: toggler; display: block; align-self: center; }
-    .main-nav { display: none; }
-    .search-form { grid-area: search; width: 100%; align-self: center; }
-
-    .header.scrolled .header-row {
-        grid-template-areas: "brand toggler";
-        grid-template-rows: 44px;
-    }
-
-    .mobile-menu { top: 124px; }
-    .header.scrolled ~ .mobile-menu { top: 60px; }
+    .navbar-brand { grid-area: brand; }
+    .navbar-toggler { grid-area: toggler; display: block; }
+    .search-form { grid-area: search; }
 }
 
 @media (max-width: 575px) {
-    body { padding-top: 112px; }
-    .header { height: 112px; }
-    .header-row { grid-template-rows: 40px 38px; }
-    .navbar-brand { font-size: 22px; }
-    .form-control.searchInput {
-        height: 38px;
-        font-size: 12px;
-        padding: 8px 42px 8px 36px;
-    }
-    .search-icon { left: 12px; font-size: 13px; }
     .search-button { width: 30px; height: 30px; }
-    .mobile-menu { top: 112px; }
-    .header.scrolled ~ .mobile-menu { top: 56px; }
-    .header.scrolled { height: 56px; }
-    .header.scrolled .header-row { grid-template-rows: 40px; }
-
     /* Suggestions */
     .search-suggestions { max-height: 260px; border-radius: 0 0 8px 8px; }
     .suggestion-item { padding: 8px 12px; min-height: 50px; }
@@ -587,8 +435,9 @@ body {
 }
 /* Breadcrumb */
 .icetech-breadcrumb {
-    padding: 10px 0;
-    font-size: 0.85rem;
+    padding-bottom: var(--page-gap);
+    font-size: clamp(11px, 1vw, 12px);
+    line-height: 1.6;
 }
 .icetech-breadcrumb .breadcrumb {
     background: transparent;
@@ -597,7 +446,7 @@ body {
     flex-wrap: wrap;
 }
 .icetech-breadcrumb .breadcrumb-item a {
-    color: #6c757d;
+    color: #586e83;
     text-decoration: none;
     transition: color 0.2s;
 }
@@ -605,11 +454,49 @@ body {
     color: #00a4bd;
 }
 .icetech-breadcrumb .breadcrumb-item.active {
-    color: #343a40;
-    font-weight: 500;
+    color: var(--navy);
 }
 .icetech-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
     color: #adb5bd;
+}
+@media (max-width: 992px) {
+    .icetech-breadcrumb .breadcrumb {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+    /* On deeper pages the heading already names the current page. */
+    .icetech-breadcrumb .active:nth-child(n+3) { display: none; }
+    .icetech-breadcrumb .breadcrumb-item {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        padding: 0;
+    }
+    .icetech-breadcrumb .breadcrumb-item:first-child,
+    .icetech-breadcrumb .breadcrumb-item:nth-last-child(n+3) { flex: none; }
+    .icetech-breadcrumb .breadcrumb-item:first-child span { display: none; }
+    .icetech-breadcrumb .breadcrumb-item:first-child a {
+        width: 24px;
+        font-size: 15px;
+        color: var(--teal);
+    }
+    .icetech-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+        content: "";
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border: solid #91a5b7;
+        border-width: 1.5px 1.5px 0 0;
+        transform: rotate(45deg);
+        padding: 0;
+        margin: 0 12px 0 2px;
+    }
+    .icetech-breadcrumb .breadcrumb-item > :is(a, span) {
+        line-height: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }
 
 /* ქუქის ბანერის სტილები */
@@ -696,7 +583,7 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-family: 'BPG Mrgvlovani', Tahoma, Arial, sans-serif;
+    font-family: inherit;
     min-width: 80px;
     white-space: nowrap;
 }

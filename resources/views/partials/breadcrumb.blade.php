@@ -1,11 +1,11 @@
-<nav aria-label="breadcrumb" class="icetech-breadcrumb">
+<nav aria-label="გვერდის გზა" class="icetech-breadcrumb">
     <ol class="breadcrumb mb-0">
         <li class="breadcrumb-item">
-            <a href="{{ route('home') }}"><i class="bi bi-house-door"></i> მთავარი</a>
+            <a href="{{ route('home') }}" aria-label="მთავარი"><i class="bi bi-house-door" aria-hidden="true"></i><span> მთავარი</span></a>
         </li>
         @foreach($crumbs as $crumb)
             @if($loop->last)
-                <li class="breadcrumb-item active" aria-current="page">{{ $crumb['label'] }}</li>
+                <li class="breadcrumb-item active" aria-current="page"><span>{{ $crumb['label'] }}</span></li>
             @else
                 <li class="breadcrumb-item">
                     <a href="{{ $crumb['url'] }}">{{ $crumb['label'] }}</a>

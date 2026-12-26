@@ -13,14 +13,14 @@
     ['label' => 'დაბრუნების პოლიტიკა', 'url' => '']
 ]])
 
-<div class="py-4" style="max-width: 820px; margin: 0 auto;">
+<div class="pb-4" style="max-width: 820px; margin: 0 auto;">
 
-    <h1 class="fw-bold mb-1" style="color: #1a365d; font-size: 1.8rem;">დაბრუნების პოლიტიკა</h1>
+    <h1 class="fw-bold mb-1" style="color: var(--ink); font-size: 1.8rem;">დაბრუნების პოლიტიკა</h1>
     <p class="text-muted mb-5" style="font-size: 0.9rem;">ბოლო განახლება: {{ date('d.m.Y') }}</p>
 
     {{-- 1 --}}
     <div class="mb-5">
-        <h2 class="fw-bold mb-3" style="color: #1a365d; font-size: 1.2rem;">
+        <h2 class="fw-bold mb-3" style="color: var(--ink); font-size: 1.2rem;">
             <span class="me-2" style="color: #00a4bd;">1.</span> ზოგადი პირობები
         </h2>
         <p class="text-muted lh-lg">
@@ -33,7 +33,7 @@
 
     {{-- 2 --}}
     <div class="mb-5">
-        <h2 class="fw-bold mb-3" style="color: #1a365d; font-size: 1.2rem;">
+        <h2 class="fw-bold mb-3" style="color: var(--ink); font-size: 1.2rem;">
             <span class="me-2" style="color: #00a4bd;">2.</span> დეფექტური პროდუქციის დაბრუნება
         </h2>
         <p class="text-muted lh-lg mb-3">
@@ -50,7 +50,7 @@
 
     {{-- 3 --}}
     <div class="mb-5">
-        <h2 class="fw-bold mb-3" style="color: #1a365d; font-size: 1.2rem;">
+        <h2 class="fw-bold mb-3" style="color: var(--ink); font-size: 1.2rem;">
             <span class="me-2" style="color: #00a4bd;">3.</span> არადეფექტური პროდუქციის დაბრუნება
         </h2>
         <p class="text-muted lh-lg">
@@ -62,7 +62,7 @@
 
     {{-- 4 --}}
     <div class="mb-5">
-        <h2 class="fw-bold mb-3" style="color: #1a365d; font-size: 1.2rem;">
+        <h2 class="fw-bold mb-3" style="color: var(--ink); font-size: 1.2rem;">
             <span class="me-2" style="color: #00a4bd;">4.</span> გაცვლა
         </h2>
         <p class="text-muted lh-lg">
@@ -74,7 +74,7 @@
 
     {{-- 5 --}}
     <div class="mb-5">
-        <h2 class="fw-bold mb-3" style="color: #1a365d; font-size: 1.2rem;">
+        <h2 class="fw-bold mb-3" style="color: var(--ink); font-size: 1.2rem;">
             <span class="me-2" style="color: #00a4bd;">5.</span> დაბრუნების პროცედურა
         </h2>
         <ol class="text-muted lh-lg ps-4">
@@ -87,7 +87,7 @@
 
     {{-- CTA --}}
     <div class="rounded-4 p-4 mt-4" style="background: linear-gradient(135deg, #f0f9fb, #e8f8fb); border: 1.5px solid #c8eef4;">
-        <h3 class="fw-bold mb-2" style="color: #1a365d; font-size: 1rem;">გაქვთ კითხვები?</h3>
+        <h3 class="fw-bold mb-2" style="color: var(--ink); font-size: 1rem;">გაქვთ კითხვები?</h3>
         <p class="text-muted mb-3" style="font-size: 0.9rem;">დაბრუნების შესახებ ნებისმიერი კითხვისთვის დაგვიკავშირდით.</p>
         <div class="d-flex flex-wrap gap-2">
             <a href="mailto:info@icetech.ge" class="btn btn-sm rounded-3 fw-bold px-3"

@@ -142,6 +142,7 @@ if ($totalReviews > 0) {
 @endpush
 
 @push('styles')
+    <link rel="stylesheet" href="{{ asset('css/product-slider.css?v=' . filemtime(public_path('css/product-slider.css'))) }}">
     <link rel="stylesheet" href="{{ asset('css/product.css?v=' . filemtime(public_path('css/product.css'))) }}">
     <link rel="stylesheet" href="{{ asset('css/category.css?v=' . filemtime(public_path('css/category.css'))) }}">
     <link rel="stylesheet" href="{{ asset('css/layout.css?v=' . filemtime(public_path('css/layout.css'))) }}">
@@ -154,5 +155,6 @@ if ($totalReviews > 0) {
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/product.js') }}"></script>
+    <script src="{{ asset('js/product-slider.js?v=' . filemtime(public_path('js/product-slider.js'))) }}" defer></script>
+    <script src="{{ asset('js/product.js?v=' . filemtime(public_path('js/product.js'))) }}"></script>
 @endpush

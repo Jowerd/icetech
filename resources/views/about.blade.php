@@ -34,7 +34,7 @@
     "name": "ICETECH",
     "logo": {
       "@type": "ImageObject",
-      "url": "{{ asset('images/logo.png') }}"
+      "url": "{{ asset('images/icetech-logo-transparent.png') }}"
     }
   }
 }
@@ -49,16 +49,20 @@
 @section('full_width', true)
 
 @section('content')
-    <div class="w-100 bg-white shadow-sm border-top">
-        <div class="container py-5">
-            <div class="row">
+    <div class="our-story">
+        <div class="container pb-5">
+            @include('partials.breadcrumb', ['crumbs' => [
+                ['label' => 'ჩვენს შესახებ', 'url' => '']
+            ]])
+            <div class="story-grid">
                 <div class="col-12">
+                    <span class="overline">ICETECH</span>
                     <h1 class="fw-bold mb-3 about-title">
                         ჩვენი ისტორია და მისია
                     </h1>
                     <div class="about-divider mb-4"></div>
                     <div class="row">
-                        <div class="col-lg-10 col-xl-9">
+                        <div class="col-12">
                             <p class="text-muted lead mb-4">
                                 Icetech არის კომპანია, რომელიც უკვე 10 წელზე მეტია ეხმარება მარკეტებს, მაღაზიებს, სუპერმარკეტებსა და რესტორნებს ხარისხიანი სავაჭრო და სამზარეულოს აღჭურვილობის შერჩევაში.
                             </p>
@@ -67,7 +71,9 @@
                             </p>
                         </div>
                     </div>
+                    <a class="action-link" href="{{ route('contact') }}">დაგვიკავშირდით <i class="bi bi-arrow-right"></i></a>
                 </div>
+                <img src="{{ asset('images/utas.webp') }}" alt="კომერციული სამზარეულოს აღჭურვილობა">
             </div>
         </div>
     </div>
