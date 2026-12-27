@@ -1,0 +1,107 @@
+.policy-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: clamp(18px, 2vw, 30px);
+    margin-bottom: clamp(20px, 2.5vw, 36px);
+}
+.policy-top h1 { font-size: clamp(21px, 2.65vw, 42px); line-height: 1.35; margin: 0; }
+.policy-top button {
+    background: white;
+    border: 1px solid var(--line);
+    color: var(--navy);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    gap: 10px;
+}
+.policy-top button:hover { background: var(--mist); }
+.policy-layout {
+    display: grid;
+    grid-template-columns: minmax(270px, 28%) minmax(0, 820px);
+    grid-template-rows: auto 1fr;
+    gap: 22px clamp(40px, 6vw, 100px);
+    align-items: start;
+    margin-bottom: 32px;
+}
+.policy-index, .policy-contact { border-radius: 16px; padding: clamp(20px, 2vw, 30px); }
+.policy-index { background: var(--mist); }
+.policy-index summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+.policy-index summary::-webkit-details-marker { display: none; }
+.policy-index i, .policy-index a span { color: var(--teal); }
+.policy-index i:first-child { font-size: 22px; }
+.policy-index i:last-child { margin-left: auto; font-size: 14px; }
+.policy-index details[open] i:last-child { transform: rotate(180deg); }
+.policy-index a, .policy-contact a {
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+    padding-block: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: inherit;
+}
+.policy-index a { border-top: 1px solid var(--line); }
+.policy-index a:first-child { margin-top: 14px; }
+.policy-index a:last-child, .policy-contact a:last-child { padding-bottom: 0; }
+.policy-index a:hover, .policy-copy a { color: var(--teal); }
+.policy-contact { background: var(--navy); color: white; }
+.policy-contact h3 { font-size: 17px; }
+.policy-contact p { font-size: 14px; line-height: 1.7; color: #d3e2ef; }
+.policy-contact a { padding-block: 7px; }
+.policy-contact a:last-child { margin-top: 14px; padding-top: 18px; border-top: 1px solid #ffffff38; }
+.policy-contact i, .policy-contact a:hover { color: #78e0e7; }
+.policy-copy { grid-area: 1 / 2 / 3 / 3; line-height: 1.85; color: #415870; }
+.policy-copy h2 {
+    font-size: clamp(17px, 1.45vw, 22px);
+    line-height: 1.5;
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 0 0 14px;
+}
+.policy-copy h2 span { flex: none; color: var(--teal); font-size: .8em; }
+.policy-copy section + section { margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--line); }
+.policy-copy section:target h2, .policy-copy li::marker { color: var(--teal); }
+.policy-copy :is(p, ol, ul):last-child { margin-bottom: 0; }
+.policy-copy strong { color: var(--ink); font-weight: 650; }
+.policy-copy ul { background: #f3f9fa; border-radius: 12px; padding: 18px 22px 18px 38px; }
+.policy-copy ol { padding-left: 22px; }
+.policy-copy li { padding-left: 5px; }
+.policy-copy li + li { margin-top: 9px; }
+.policy-copy li::marker { font-weight: 750; }
+.policy-copy a { text-underline-offset: 4px; white-space: nowrap; }
+@media (max-width: 991px) {
+    .policy-layout { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
+    .policy-copy { grid-area: auto; font-size: 15px; }
+    .policy-index { padding: 10px 16px; }
+    .policy-copy h2 { gap: 9px; }
+    .policy-copy section { scroll-margin-top: 10px; }
+}
+@media (max-width: 575px) {
+    .policy-top button { padding: 10px 13px; }
+    .policy-top button span { display: none; }
+    .policy-copy ul { padding: 14px 14px 14px 28px; }
+}
+@media print {
+    body > :not(main), .policy-index, .icetech-breadcrumb, .policy-top button { display: none !important; }
+    .policy-layout { display: block; }
+    .policy-copy section, .policy-contact { break-inside: avoid; }
+    .policy-contact { padding: 12px 0; }
+    .policy-contact, .policy-contact p { color: black; background: white; }
+    .policy-contact a:last-child { display: none; }
+    .policy-copy { font-size: 11pt; }
+}

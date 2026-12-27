@@ -47,7 +47,7 @@ class CategoryController extends Controller
     {
         // Create subtype slugs mapping
         $subTypes = [];
-        foreach ($category->products->pluck('sub_type')->unique()->filter() as $subType) {
+        foreach ($category->visibleProducts->pluck('sub_type')->unique()->filter() as $subType) {
             $subTypes[Str::slug($subType)] = $subType;
         }
         
@@ -63,7 +63,7 @@ class CategoryController extends Controller
         }
         
         // Filter products
-        $products = $category->products()
+        $products = $category->visibleProducts()
             ->when($request->min_price, fn($q) => $q->where('price', '>=', $request->min_price))
             ->when($request->max_price, fn($q) => $q->where('price', '<=', $request->max_price))
             ->when($request->condition, fn($q) => $q->where('condition', $request->condition))
@@ -72,7 +72,7 @@ class CategoryController extends Controller
             ->orderBy('price', $request->sort ?? 'asc')
             ->get();
     
-        $countries = Product::distinct()->pluck('supplier_country')->filter();
+        $countries = Product::visible()->distinct()->pluck('supplier_country')->filter();
     
         return view('category_products', data: compact('category', 'products', 'countries', 'subTypes'));
     }

@@ -176,7 +176,3 @@
     @endif
 </div>
 @endsection
-
-@push('scripts')
-<script src="{{ asset('js/compare.js?v=' . filemtime(public_path('js/compare.js'))) }}"></script>
-@endpush

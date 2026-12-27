@@ -44,20 +44,21 @@
                         <div class="text-start border-top pt-3">
                             <label class="form-label small fw-bold">მდგომარეობა</label>
                             <select name="condition" class="form-select border-2 shadow-none mb-3">
-                                <option value="new" {{ $product->condition == 'new' ? 'selected' : '' }}>ახალი</option>
-                                <option value="like_new" {{ $product->condition == 'like_new' ? 'selected' : '' }}>ახალივით</option>
-                                <option value="used" {{ $product->condition == 'used' ? 'selected' : '' }}>მეორადი</option>
+                                <option value="new" @selected(old('condition', $product->condition) === 'new')>ახალი</option>
+                                <option value="like_new" @selected(old('condition', $product->condition) === 'like_new')>ახალივით</option>
+                                <option value="used" @selected(old('condition', $product->condition) === 'used')>მეორადი</option>
                             </select>
 
                             <label class="form-label small fw-bold mt-2">მარაგი</label>
                             <div class="form-check form-switch mb-3">
                                 <input class="form-check-input" type="checkbox" name="in_stock" id="in_stock" value="1"
-                                    {{ old('in_stock', $product->in_stock ?? true) ? 'checked' : '' }}>
+                                    {{ old('in_stock', session()->hasOldInput() ? false : ($product->in_stock ?? true)) ? 'checked' : '' }}>
                                 <label class="form-check-label small" for="in_stock">
-                                    {{ ($product->in_stock ?? true) ? 'მარაგშია' : 'არ არის მარაგში' }}
+                                    მარაგშია
                                 </label>
                             </div>
 
+                            <div class="mb-3">@include('admin.partials.visibility')</div>
                             <label class="form-label small fw-bold">ვიდეო ლინკი (YouTube/URL)</label>
                             <input type="url" name="video_link" value="{{ old('video_link', $product->video_link) }}" class="form-control border-2 shadow-none small" placeholder="https://...">
                         </div>
@@ -80,8 +81,8 @@
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">კატეგორია</label>
                                 <select name="category_id" class="form-select border-2 shadow-none" required>
-                                    @foreach (\App\Models\Category::all() as $category)
-                                        <option value="{{ $category->id }}" {{ $category->id == $product->category_id ? 'selected' : '' }}>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id }}" @selected($category->id == old('category_id', $product->category_id))>
                                             {{ $category->name }}
                                         </option>
                                     @endforeach
@@ -106,11 +107,14 @@
                                 <select name="supplier_country" class="form-select border-2 shadow-none">
                                     @php $countries = ['DE' => 'გერმანია', 'IT' => 'იტალია', 'TR' => 'თურქეთი', 'CN' => 'ჩინეთი', 'AT' => 'ავსტრია']; @endphp
                                     @foreach($countries as $code => $name)
-                                        <option value="{{ $code }}" {{ $product->supplier_country == $code ? 'selected' : '' }}>{{ $name }}</option>
+                                        <option value="{{ $code }}" @selected(old('supplier_country', $product->supplier_country) == $code)>{{ $name }}</option>
                                     @endforeach
                                 </select>
                             </div>
 
+                            @if(config('catalog.variants'))
+                                <div class="col-12">@include('admin.partials.variants')</div>
+                            @endif
                             <div class="col-12">
                                 <label class="form-label small fw-bold text-primary">მახასიათებლები (თითო ხაზზე თითო მახასიათებელი)</label>
                                 <textarea name="features_text" class="form-control border-2 shadow-none" rows="5" placeholder="ზომა: 100x200...">{{ old('features_text', $product->features_text) }}</textarea>
@@ -209,50 +213,13 @@
     </div>
 </div>
 
-<style>
-    * { transition: none !important; }
-    body { background-color: #f8f9fa; }
 
-    .admin-input-main {
-        border: 2px solid #dee2e6;
-        border-radius: 4px;
-        padding: 0.75rem;
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #1a1a1a;
-    }
-    .form-control:focus, .form-select:focus {
-        border-color: #0d6efd;
-        background-color: #fff;
-    }
-
-    .image-edit-wrapper {
-        width: 100%;
-        max-width: 320px;
-        aspect-ratio: 1/1;
-        background-color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-    }
-    .image-edit-wrapper img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        padding: 10px;
-    }
-
-    .x-small-text { font-size: 0.65rem; letter-spacing: 0.05rem; }
-
-    @media (max-width: 768px) {
-        .card-body { padding: 1.25rem !important; }
-        .admin-input-main { font-size: 1rem; }
-    }
-</style>
 @endsection
 
 @section('scripts')
+@if(config('catalog.variants'))
+    <script src="{{ asset('js/admin-variants.js?v=' . filemtime(public_path('js/admin-variants.js'))) }}"></script>
+@endif
 <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.2/tinymce.min.js"></script>
 <script>
     tinymce.init({

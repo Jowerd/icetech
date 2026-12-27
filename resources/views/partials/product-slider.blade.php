@@ -1,3 +1,4 @@
+@if($items->isNotEmpty())
 <section class="product-strip {{ $variant }}-products-section" aria-labelledby="{{ $variant }}-heading">
     <div class="strip-header">
         <h2 id="{{ $variant }}-heading">{{ $heading }}</h2>
@@ -21,3 +22,4 @@
         @endforeach
     </div>
 </section>
+@endif

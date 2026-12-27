@@ -84,7 +84,7 @@
     'variant' => 'popular',
     'heading' => 'პოპულარული',
     'allUrl' => route('products'),
-    'items' => \App\Models\Product::whereNotNull('slug')->orderBy('views_count', 'desc')->take(8)->get(),
+    'items' => \App\Models\Product::visible()->orderBy('views_count', 'desc')->take(8)->get(),
 ])
 
 <aside class="project-help">
@@ -101,7 +101,7 @@
     'variant' => 'newest',
     'heading' => 'ბოლოს დამატებული',
     'allUrl' => route('products'),
-    'items' => \App\Models\Product::whereNotNull('slug')->orderBy('created_at', 'desc')->take(8)->get(),
+    'items' => \App\Models\Product::visible()->orderBy('created_at', 'desc')->take(8)->get(),
 ])
 
 <section class="home-reviews">

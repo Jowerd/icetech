@@ -1,0 +1,26 @@
+/* Shared ICETECH identity */
+@font-face {
+    font-family: IceSans;
+    src: url('/fonts/noto-georgian.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F;
+}
+@font-face {
+    font-family: IceSans;
+    src: url('/fonts/noto-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+2000-206F;
+}
+:root {
+    --navy: #1a365d;
+    --ink: #102943;
+    --night: #0c233e;
+    --ice: #00a4bd;
+    --teal: #00778e;
+    --mist: #f1f6f9;
+    --line: #dce6ec;
+    --soft-shadow: 0 14px 40px #12375112;
+    --bs-body-font-family: IceSans, sans-serif;
+}

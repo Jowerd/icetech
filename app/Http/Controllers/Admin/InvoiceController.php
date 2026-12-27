@@ -13,7 +13,7 @@ class InvoiceController extends Controller
 {
     public function index()
     {
-        $invoices = Invoice::latest()->paginate(20);
+        $invoices = Invoice::withCount('items')->latest()->paginate(20);
         return view('admin.invoices.index', compact('invoices'));
     }
 

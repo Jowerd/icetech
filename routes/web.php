@@ -50,10 +50,6 @@ Route::get('/contact', function () {
     return view('contact');
 })->name('contact');
 
-Route::get('/return-policy', function () {
-    return view('return-policy');
-})->name('return-policy');
-
 // =====================
 // 📘 ბლოგის PUBLIC ნაწილი
 // =====================
@@ -83,6 +79,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // პროდუქტების მართვა
         Route::resource('/products', ProductController::class)->names('products');
+        Route::patch('/products/{product}/visibility', [ProductController::class, 'visibility'])->name('products.visibility');
 
         // პროდუქტის გალერეა
         Route::post('/products/{product}/images', [ProductImageController::class, 'store'])->name('products.images.store');

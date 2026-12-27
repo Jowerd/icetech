@@ -10,7 +10,7 @@ class ReviewController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'product_id'   => 'nullable|exists:products,id',
+            'product_id'   => 'nullable|exists:products,id,is_visible,1',
             'author_name'  => 'required|string|max:255',
             'author_email' => 'nullable|email|max:255',
             'content'      => 'required|string',

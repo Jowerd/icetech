@@ -78,56 +78,7 @@
     </form>
 </div>
 
-<style>
-    /* სრული სისუფთავე */
-    * { transition: none !important; }
-    body { background-color: #f8f9fa; }
 
-    /* მობილურზე ადაპტირებული ინპუტები */
-    .admin-input-main {
-        border: 2px solid #dee2e6;
-        border-radius: 4px;
-        padding: 0.75rem;
-        font-size: 1.1rem;
-        font-weight: 700;
-    }
-    .admin-input {
-        border: 1px solid #dee2e6;
-        border-radius: 4px;
-        padding: 0.6rem;
-        font-size: 0.95rem;
-    }
-    .admin-input-main:focus, .admin-input:focus {
-        border-color: #0d6efd;
-        background-color: #fff;
-    }
-
-    /* ფოტოს ზომები */
-    .image-edit-wrapper {
-        width: 100%;
-        max-width: 300px;
-        aspect-ratio: 1/1;
-        background-color: #f1f3f5;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-    }
-    .image-edit-wrapper img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .x-small-text { font-size: 0.65rem; letter-spacing: 0.05rem; }
-
-    /* მობილურის პატარა კორექციები */
-    @media (max-width: 768px) {
-        h4 { font-size: 1.2rem; }
-        .card-body { padding: 1.25rem !important; }
-        .btn-sm { padding: 0.5rem; }
-    }
-</style>
 @endsection
 
 @section('scripts')

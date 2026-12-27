@@ -22,7 +22,7 @@
 
     <div class="card border-0 shadow-sm rounded-1 overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table blog-table table-hover align-middle mb-0">
                 <thead class="bg-light border-bottom text-uppercase small fw-bold text-secondary">
                     <tr>
                         <th class="ps-4 py-3" style="width: 80px;">თარიღი</th>
@@ -45,7 +45,7 @@
                                 </div>
                                 <div>
                                     <h6 class="text-dark fw-bold mb-0 small">{{ $post->title }}</h6>
-                                    <div class="d-md-none x-small-text text-muted mt-1">/{{ $post->slug }}</div>
+                                    <div class="d-md-none x-small-text text-muted mt-1">{{ $post->created_at->format('d.m.Y') }}</div>
                                 </div>
                             </div>
                         </td>
@@ -54,7 +54,7 @@
                         </td>
                         <td class="text-end pe-4">
                             <div class="btn-group border rounded bg-white shadow-sm">
-                                <a href="{{ route('admin.blog.edit', $post->slug) }}" class="btn btn-sm btn-white text-warning px-2 border-end" title="რედაქტირება">
+                                <a href="{{ route('admin.blog.edit', $post->slug) }}" class="btn btn-sm btn-white text-primary px-2 border-end" title="რედაქტირება">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
                                 <form action="{{ route('admin.blog.destroy', $post->slug) }}" method="POST" class="d-inline" onsubmit="return confirm('დარწმუნებული ხართ?')">
@@ -83,7 +83,7 @@
     </div>
 
     <div class="mt-4 d-flex justify-content-center">
-        {{ $posts->links() }}
+        {{ $posts->links('pagination::bootstrap-5') }}
     </div>
 </div>
 

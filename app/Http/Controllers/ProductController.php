@@ -9,6 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -17,8 +21,9 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::with('category')->get();
-        return view('admin.products', compact('products'));
+        $products = Product::with('category')->latest()->get();
+        $categories = Category::orderBy('name')->get(['id', 'name']);
+        return view('admin.products', compact('products', 'categories'));
     }
 
     /**
@@ -35,57 +40,123 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        // 1. ვალიდაცია
-        $validatedData = $request->validate([
-            'category_id'        => 'required|exists:categories,id',
-            'name'               => 'required|string|max:255',
-            'description'        => 'nullable|string',
-            'features_text'      => 'nullable|string',
-            'price'              => 'required|numeric|min:0',
-            'supplier_country'   => 'required|string|max:255',
-            'condition'          => 'required|in:new,like_new,used',
-            'image'              => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'video_link'         => 'nullable|url|max:255',
-            'sub_type'           => 'nullable|string|max:255',
-            'gallery_images'     => 'nullable|array|max:10',
-            'gallery_images.*'   => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+        return $this->saveProduct($request, new Product());
+    }
+
+    public function update(Request $request, Product $product)
+    {
+        return $this->saveProduct($request, $product);
+    }
+
+    public function visibility(Request $request, Product $product)
+    {
+        $request->validate(['is_visible' => 'required|boolean']);
+        $product->update(['is_visible' => $request->boolean('is_visible')]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['is_visible' => $product->is_visible]);
+        }
+
+        return back()->with('success', $product->is_visible
+            ? 'პროდუქტი საიტზე გამოჩნდა.'
+            : 'პროდუქტი საიტიდან დაიმალა და ბაზაში შენახულია.');
+    }
+
+    private function saveProduct(Request $request, Product $product)
+    {
+        $creating = !$product->exists;
+        $variantsEnabled = config('catalog.variants');
+        $existing = collect($product->variants)->keyBy('id');
+        $imageRules = 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048';
+        $data = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'features_text' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'supplier_country' => 'required|string|max:255',
+            'condition' => 'required|in:new,like_new,used',
+            'image' => $imageRules,
+            'video_link' => 'nullable|url|max:255',
+            'sub_type' => 'nullable|string|max:255',
+            'gallery_images' => 'nullable|array|max:10',
+            'gallery_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'is_visible' => 'sometimes|required|boolean',
+            'variants' => $variantsEnabled ? 'sometimes|array' : 'exclude',
+            'variants.*' => 'array:name,swatches,options',
+            'variants.*.name' => 'required|string|max:60|distinct:ignore_case',
+            'variants.*.swatches' => 'sometimes|boolean',
+            'variants.*.options' => ['bail', 'required', 'array', 'min:1', function ($attribute, $options, $fail) {
+                $names = collect($options)->pluck('name')->filter(fn ($name) => is_string($name))->map(fn ($name) => mb_strtolower($name));
+                if ($names->duplicates()->isNotEmpty()) {
+                    $fail('ერთ ჯგუფში ვარიანტების სახელები განსხვავებული უნდა იყოს.');
+                }
+            }],
+            'variants.*.options.*' => 'array:id,name,hex,photo,remove_photo',
+            'variants.*.options.*.id' => ['sometimes', 'required', 'string', 'distinct', Rule::in($existing->keys()->all())],
+            'variants.*.options.*.name' => 'required|string|max:80',
+            'variants.*.options.*.hex' => ['required_if:variants.*.swatches,1', 'string', 'regex:/^#[a-fA-F0-9]{6}$/D'],
+            'variants.*.options.*.photo' => $imageRules,
+            'variants.*.options.*.remove_photo' => 'sometimes|boolean',
+        ], [
+            'variants.*.name.required' => 'მიუთითეთ ჯგუფის სახელი.',
+            'variants.*.name.distinct' => 'ამ სახელით ჯგუფი უკვე არსებობს. ვარიანტი იმავე ჯგუფში დაამატეთ.',
+            'variants.*.options.required' => 'ჯგუფში ერთი ვარიანტი მაინც დაამატეთ.',
+            'variants.*.options.*.name.required' => 'მიუთითეთ ვარიანტის სახელი.',
+            'variants.*.options.*.id.in' => 'ვარიანტები შეიცვალა. განაახლეთ გვერდი და სცადეთ ხელახლა.',
+            'variants.*.options.*.photo.max' => 'ვარიანტის ფოტოს ზომა არ უნდა აღემატებოდეს 2 მბ-ს.',
         ]);
 
+        $product->fill(Arr::except($data, ['image', 'gallery_images', 'variants']));
+        $product->in_stock = $request->boolean('in_stock');
+        $oldImages = $existing->pluck('image')->push($product->image)->filter();
         $service = new ImageService();
+        $uploads = [];
+        $upload = function ($file) use ($service, &$uploads) {
+            return $uploads[] = $service->storeAsWebp($file, 'products');
+        };
 
-        // 2. მთავარი სურათი
-        $imagePath = null;
-        if ($request->hasFile('image')) {
-            $imagePath = $service->storeAsWebp($request->file('image'), 'products');
-        }
-
-        // 3. პროდუქტის შექმნა
-        $product = Product::create([
-            'category_id'      => $validatedData['category_id'],
-            'name'             => $validatedData['name'],
-            'description'      => $validatedData['description'],
-            'features_text'    => $validatedData['features_text'] ?? null,
-            'price'            => $validatedData['price'],
-            'supplier_country' => $validatedData['supplier_country'],
-            'condition'        => $validatedData['condition'],
-            'in_stock'         => $request->has('in_stock'),
-            'video_link'       => $validatedData['video_link'] ?? null,
-            'sub_type'         => $validatedData['sub_type'] ?? null,
-            'image'            => $imagePath,
-        ]);
-
-        // 4. გალერეის სურათები
-        if ($request->hasFile('gallery_images')) {
-            foreach ($request->file('gallery_images') as $i => $file) {
-                \App\Models\ProductImage::create([
-                    'product_id' => $product->id,
-                    'image'      => $service->storeAsWebp($file, 'products'),
-                    'sort_order' => $i,
-                ]);
+        try {
+            if ($request->hasFile('image')) {
+                $product->image = $upload($request->file('image'));
             }
+
+            // Resolve retained photos only from this product, never from a submitted path.
+            if ($variantsEnabled && ($request->has('variants_present') || isset($data['variants']))) {
+                $variants = [];
+                foreach ($data['variants'] ?? [] as $group) {
+                    foreach ($group['options'] as $option) {
+                        $id = $option['id'] ?? (string) Str::uuid();
+                        $image = empty($option['remove_photo']) ? ($existing[$id]['image'] ?? null) : null;
+                        $variants[] = [
+                            'id' => $id,
+                            'group' => $group['name'],
+                            'name' => $option['name'],
+                            'hex' => !empty($group['swatches']) ? $option['hex'] : null,
+                            'image' => isset($option['photo']) ? $upload($option['photo']) : $image,
+                        ];
+                    }
+                }
+                $product->variants = $variants ?: null;
+            }
+
+            DB::transaction(function () use ($product, $data, $upload) {
+                $product->save();
+                foreach ($data['gallery_images'] ?? [] as $i => $file) {
+                    $product->images()->create(['image' => $upload($file), 'sort_order' => $i]);
+                }
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk('public')->delete($uploads);
+            throw $exception;
         }
 
-        return redirect()->route('admin.products.index')->with('success', 'პროდუქტი წარმატებით დაემატა!');
+        $kept = collect($product->variants)->pluck('image')->push($product->image);
+        Storage::disk('public')->delete($oldImages->diff($kept)->all());
+
+        return redirect()->route('admin.products.index')->with('success', $creating
+            ? 'პროდუქტი წარმატებით დაემატა!'
+            : 'პროდუქტი წარმატებით განახლდა!');
     }
 
     /**
@@ -94,9 +165,11 @@ class ProductController extends Controller
     public function compare(Request $request)
     {
         $ids = array_filter(array_map('intval', explode(',', $request->input('ids', ''))));
-        $products = Product::with('category')
-            ->whereIn('id', $ids)
-            ->whereNotNull('slug')
+        $query = Product::visible()->whereIn('id', $ids);
+        if ($request->wantsJson()) {
+            return response()->json($query->pluck('id'))->header('Cache-Control', 'no-store');
+        }
+        $products = $query->with('category')
             ->get()
             ->sortBy(fn($p) => array_search($p->id, $ids))
             ->values();
@@ -110,16 +183,15 @@ class ProductController extends Controller
     public function allProducts(Request $request)
     {
         $categories = Category::whereNotNull('slug')->get();
-        $countries  = Product::whereNotNull('slug')->distinct()->pluck('supplier_country')->filter();
+        $countries  = Product::visible()->distinct()->pluck('supplier_country')->filter();
 
         $absMin = 0;
-        $absMax = Product::whereNotNull('slug')->max('price') ?? 10000;
+        $absMax = Product::visible()->max('price') ?? 10000;
 
         $currMin = $request->input('min_price', $absMin);
         $currMax = $request->input('max_price', $absMax);
 
-        $products = Product::with('category')
-            ->whereNotNull('slug')
+        $products = Product::visible()->with('category')
             ->when($request->condition,  fn($q) => $q->where('condition', $request->condition))
             ->when($request->country,    fn($q) => $q->where('supplier_country', $request->country))
             ->when($request->min_price,  fn($q) => $q->where('price', '>=', $request->min_price))
@@ -144,17 +216,16 @@ class ProductController extends Controller
                     ->header('Cache-Control', 'no-store');
             }
 
-            $cacheKey = 'search_suggestions_' . mb_strtolower($query);
+            $cacheKey = Product::catalogCacheKey('suggestions:' . md5(mb_strtolower($query)));
 
             $suggestions = Cache::remember($cacheKey, 120, function () use ($query) {
                 $results = collect();
 
                 // 1. Products — name + sub_type
-                $products = Product::where(function ($q) use ($query) {
+                $products = Product::visible()->where(function ($q) use ($query) {
                         $q->where('name', 'LIKE', "%{$query}%")
                           ->orWhere('sub_type', 'LIKE', "%{$query}%");
                     })
-                    ->whereNotNull('slug')
                     ->with('category:id,name')
                     ->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END", ["%{$query}%"])
                     ->limit(5)
@@ -192,13 +263,13 @@ class ProductController extends Controller
             });
 
             return response()->json(['suggestions' => $suggestions])
-                ->header('Cache-Control', 'public, max-age=120');
+                ->header('Cache-Control', 'no-store');
         } catch (\Exception $e) {
             Log::error('Search suggestions error: ' . $e->getMessage());
             return response()->json(['suggestions' => []], 500);
         }
     }
-    
+
     /**
      * Show the form for editing the specified resource.
      */
@@ -208,83 +279,31 @@ class ProductController extends Controller
         $categories = Category::all();
         return view('admin.products_edit', compact('product', 'categories'));
     }
-    
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        // 1. ვალიდაცია
-        $validatedData = $request->validate([
-            'category_id'       => 'required|exists:categories,id',
-            'name'              => 'required|string|max:255',
-            'description'       => 'nullable|string',
-            'features_text'     => 'nullable|string', // ✅ ცვლილება: features-ის ნაცვლად
-            'price'             => 'required|numeric|min:0',
-            'supplier_country'  => 'required|string|max:255',
-            'condition'         => 'required|in:new,like_new,used',
-            'image'             => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'video_link'        => 'nullable|url|max:255',
-            'sub_type'          => 'nullable|string|max:255',
-        ]);
-        
-        $product = Product::findOrFail($id);
-        
-        // 2. სურათის ატვირთვა/განახლება
-        $imagePath = $product->image;
-        if ($request->hasFile('image')) {
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
-            }
-            $imagePath = (new ImageService())->storeAsWebp($request->file('image'), 'products');
-        }
 
-        // ❌ ძველი მახასიათებლების დამუშავების ლოგიკა წაშლილია
-        
-        // 3. პროდუქტის განახლება
-        $product->update([
-            'category_id'       => $validatedData['category_id'],
-            'name'              => $validatedData['name'],
-            'description'       => $validatedData['description'],
-            'features_text'     => $validatedData['features_text'],
-            'price'             => $validatedData['price'],
-            'supplier_country'  => $validatedData['supplier_country'],
-            'condition'         => $validatedData['condition'],
-            'in_stock'          => $request->has('in_stock'),
-            'video_link'        => $validatedData['video_link'],
-            'sub_type'          => $validatedData['sub_type'],
-            'image'             => $imagePath,
-        ]);
-        
-        return redirect()->route('admin.products.index')->with('success', 'პროდუქტი წარმატებით განახლდა!');
-    }
-    
     /**
      * Remove the specified resource from storage.
      */
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
-        
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
-        }
-        
+
+        $images = collect($product->variants)->pluck('image')->push($product->image)->filter();
         $product->delete();
-        
+        Storage::disk('public')->delete($images->all());
+
         return redirect()->route('admin.products.index')->with('success', 'პროდუქტი წარმატებით წაიშალა!');
     }
-    
+
     /**
      * Display the specified product on the frontend.
      */
     public function show(Product $product)
     {
+        abort_unless($product->is_visible, 404);
         $product->increment('views_count');
         $product->load('images');
 
-        $similarProducts = Product::where('category_id', $product->category_id)
-            ->whereNotNull('slug')
+        $similarProducts = Product::visible()->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->latest()
             ->limit(10)
@@ -292,7 +311,7 @@ class ProductController extends Controller
 
         return view('product_show', compact('product', 'similarProducts'));
     }
-    
+
     /**
      * Search products (frontend search).
      */
@@ -318,8 +337,7 @@ class ProductController extends Controller
             $words = [$query];
         }
 
-        $productsQuery = Product::with('category')
-            ->whereNotNull('slug')
+        $productsQuery = Product::visible()->with('category')
             ->where(function ($q) use ($words) {
                 foreach ($words as $word) {
                     $w = "%{$word}%";
@@ -354,7 +372,7 @@ class ProductController extends Controller
         }
 
         $products  = $productsQuery->get();
-        $countries = Product::whereNotNull('slug')->distinct()->pluck('supplier_country')->filter();
+        $countries = Product::visible()->distinct()->pluck('supplier_country')->filter();
 
         return view('products.search_results', compact('products', 'query', 'sort', 'minPrice', 'maxPrice', 'country', 'condition', 'countries'));
     }
@@ -364,9 +382,8 @@ class ProductController extends Controller
      */
     public function feed()
     {
-        $products = Cache::remember('merchant_feed', 60 * 60 * 6, function () {
-            return Product::with('category')
-                ->whereNotNull('slug')
+        $products = Cache::remember(Product::catalogCacheKey('merchant_feed'), 60 * 60 * 6, function () {
+            return Product::visible()->with('category')
                 ->whereNotNull('image')
                 ->get(['id', 'name', 'slug', 'description', 'price', 'image',
                        'condition', 'in_stock', 'supplier_country', 'category_id']);

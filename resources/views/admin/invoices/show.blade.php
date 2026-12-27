@@ -293,6 +293,7 @@ $logo2 = $bankLogo($invoice->seller_bank2);
         @csrf @method('PUT')
     </form>
 
+    <div class="invoice-scroll" role="region" aria-label="ინვოისი" tabindex="0">
     <div class="invoice-wrap">
 
         {{-- 1. HEADER --}}
@@ -424,6 +425,7 @@ $logo2 = $bankLogo($invoice->seller_bank2);
             </div>
 
         </div>
+    </div>
     </div>
 
 </div>

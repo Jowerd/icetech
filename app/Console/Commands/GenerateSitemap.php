@@ -31,7 +31,7 @@ class GenerateSitemap extends Command
 
 
             // 2. დინამიური გვერდები
-            ->add(Product::all())
+            ->add(Product::visible()->get())
             ->add(Category::all())
             ->add(BlogPost::all()) // ✅ დაემატა ბლოგის პოსტები
 

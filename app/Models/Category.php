@@ -35,6 +35,11 @@ class Category extends Model implements Sitemapable
         return $this->hasMany(Product::class);
     }
 
+    public function visibleProducts()
+    {
+        return $this->products()->visible();
+    }
+
     // ✅ დამატებული ფუნქცია საიტის რუკისთვის
     public function toSitemapTag(): Url | string | array
     {

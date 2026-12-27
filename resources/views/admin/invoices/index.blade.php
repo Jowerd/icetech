@@ -23,7 +23,7 @@
     @else
         <div class="card border rounded-1 shadow-none">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 small">
+                <table class="table invoices-table table-hover align-middle mb-0 small">
                     <thead class="bg-light text-uppercase x-small-text text-secondary">
                         <tr>
                             <th class="ps-3 py-2">ნომერი</th>
@@ -52,7 +52,7 @@
                                 <form action="{{ route('admin.invoices.destroy', $invoice) }}" method="POST" class="d-inline"
                                       onsubmit="return confirm('წავშალო ინვოისი?')">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-sm btn-light border rounded-1 text-danger">
+                                    <button class="btn btn-sm btn-light border rounded-1 text-danger" title="წაშლა">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>

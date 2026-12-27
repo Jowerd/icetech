@@ -67,6 +67,7 @@
     <link rel="preload" href="/fonts/noto-georgian.woff2" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ asset('css/chat.css?v='    . filemtime(public_path('css/chat.css'))) }}">
     <link rel="stylesheet" href="{{ asset('css/compare.css?v=' . filemtime(public_path('css/compare.css'))) }}">
+    <link rel="stylesheet" href="{{ asset('css/identity.css?v=' . filemtime(public_path('css/identity.css'))) }}">
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/storefront.css?v=' . filemtime(public_path('css/storefront.css'))) }}">
 <!-- Google tag (gtag.js) with Consent Mode -->
@@ -198,7 +199,6 @@
                     <li><a href="{{ route('about') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> ჩვენს შესახებ</a></li>
                     <li><a href="{{ route('contact') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> კონტაქტი</a></li>
                     <li><a href="{{ route('blog.index') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> ბლოგი</a></li>
-                    <li><a href="{{ route('return-policy') }}"><i class="bi bi-chevron-right" aria-hidden="true"></i> დაბრუნების პოლიტიკა</a></li>
                 </ul>
             </div>
             <div class="col-md-4">

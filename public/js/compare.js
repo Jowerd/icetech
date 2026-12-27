@@ -124,7 +124,21 @@
         }, 2500);
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', async function () {
+        const ids = getList().map(product => product.id);
+        if (ids.length) {
+            try {
+                const response = await fetch('/compare?ids=' + ids.join(','), {
+                    headers: { Accept: 'application/json' }, cache: 'no-store'
+                });
+                if (!response.ok) return;
+                const visible = await response.json();
+                save(getList().filter(item => !ids.includes(item.id) || visible.includes(item.id)));
+            } catch {
+                // Preserve the saved list until visibility can be checked again.
+                return;
+            }
+        }
         updateTray();
         updateAllButtons();
     });

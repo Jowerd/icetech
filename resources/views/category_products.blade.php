@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
 @section('title', $category->name . ' • ICETECH')
-@section('meta_description', $category->description)
+@section('meta_description', $category->description ?? '')
 @section('meta_keywords', $category->name . ', ICETECH, ' . $category->name . ' საქართველოში, კომერციული აღჭურვილობა, პროფესიონალური ტექნიკა, ' . $category->keywords)
 
 {{-- Open Graph და Twitter Card მეტა ტეგები --}}
 @section('og_title', $category->name . ' • ICETECH')
-@section('og_description', $category->description)
+@section('og_description', $category->description ?? '')
 @section('og_image', $category->image ? asset('storage/' . $category->image) : asset('images/icetech-og-image.jpg'))
 @section('twitter_title', $category->name . ' • ICETECH')
-@section('twitter_description', $category->description)
+@section('twitter_description', $category->description ?? '')
 @section('twitter_image', $category->image ? asset('storage/' . $category->image) : asset('images/icetech-twitter-image.jpg'))
 
 @push('meta')
@@ -34,17 +34,17 @@
     <meta name="twitter:image:alt" content="{{ $category->name }}" />
 
     {{-- პროდუქტის გამოსახულებებისთვის მეტა ტეგები, თუ კატეგორიას აქვს პროდუქტები --}}
-    @if($category->products->count() > 0 && $category->products->first()->image)
+    @if($category->visibleProducts->count() > 0 && $category->visibleProducts->first()->image)
         {{-- დავამატოთ პირველი პროდუქტის სურათი როგორც დამატებითი OG სურათი --}}
-        <meta property="og:image" content="{{ asset('storage/' . $category->products->first()->image) }}" />
+        <meta property="og:image" content="{{ asset('storage/' . $category->visibleProducts->first()->image) }}" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:alt" content="{{ $category->products->first()->name }}" />
+        <meta property="og:image:alt" content="{{ $category->visibleProducts->first()->name }}" />
         
         {{-- დავამატოთ ეს Twitter Card-შიც --}}
-        <meta name="twitter:image" content="{{ asset('storage/' . $category->products->first()->image) }}" />
-        <meta name="twitter:image:alt" content="{{ $category->products->first()->name }}" />
+        <meta name="twitter:image" content="{{ asset('storage/' . $category->visibleProducts->first()->image) }}" />
+        <meta name="twitter:image:alt" content="{{ $category->visibleProducts->first()->name }}" />
     @endif
 
     {{-- დამატებითი სტრუქტურირებული მონაცემები კატეგორიისთვის --}}
@@ -59,8 +59,8 @@
         "mainEntity": {
             "@type": "ItemList",
             "itemListElement": [
-                @if($category->products->count() > 0)
-                    @foreach($category->products as $index => $product)
+                @if($category->visibleProducts->count() > 0)
+                    @foreach($category->visibleProducts as $index => $product)
                         {
                             "@type": "ListItem",
                             "position": {{ $loop->iteration }},

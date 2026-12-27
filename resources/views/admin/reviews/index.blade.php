@@ -19,7 +19,7 @@
 
     <div class="card border-0 shadow-sm rounded-1 overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table reviews-table table-hover align-middle mb-0">
                 <thead class="bg-light border-bottom text-uppercase small fw-bold text-secondary">
                     <tr>
                         <th class="ps-4 py-3" style="width: 50px;">ID</th>
@@ -37,7 +37,7 @@
                         <td class="ps-4 text-muted small">#{{ $review->id }}</td>
                         <td>
                             <div class="fw-bold text-dark small">{{ $review->author_name }}</div>
-                            <div class="x-small-text text-muted">{{ $review->author_email ?: 'No Email' }}</div>
+                            <div class="x-small-text text-muted">{{ $review->author_email ?: '—' }}</div>
                         </td>
                         <td>
                             @if($review->product_id && $review->product)
@@ -146,7 +146,7 @@
     </div>
 
     <div class="mt-4">
-        {{ $reviews->links() }}
+        {{ $reviews->links('pagination::bootstrap-5') }}
     </div>
 </div>
 

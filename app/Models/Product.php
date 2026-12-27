@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Jobs\RegenerateSitemap;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Spatie\Sitemap\Contracts\Sitemapable;
 use Spatie\Sitemap\Tags\Url;
@@ -21,6 +23,8 @@ class Product extends Model implements Sitemapable
         'supplier_country',
         'condition',
         'in_stock',
+        'is_visible',
+        'variants',
         'video_link',
         'slug',
         'sub_type',
@@ -28,26 +32,52 @@ class Product extends Model implements Sitemapable
 
     protected $casts = [
         'in_stock' => 'boolean',
+        'is_visible' => 'boolean',
+        'variants' => 'array',
     ];
+
+    public function variantGroups(): array
+    {
+        // Original color options predate group names.
+        return collect($this->variants)
+            ->groupBy(fn ($item) => $item['group'] ?? 'ფერი')
+            ->map(fn ($items, $name) => [
+                'name' => (string) $name,
+                'swatches' => !empty($items->first()['hex']),
+                'options' => $items->all(),
+            ])->values()->all();
+    }
+
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('is_visible', true)->whereNotNull('slug')->where('slug', '!=', '');
+    }
+
+    public static function catalogCacheKey(string $key): string
+    {
+        $revision = Cache::rememberForever('catalog_revision', fn () => (string) Str::uuid());
+        return "catalog:{$revision}:{$key}";
+    }
 
     protected static function boot()
     {
         parent::boot();
 
         static::saving(function ($product) {
-            $product->slug = Str::slug($product->name);
-            if ($product->sub_type) {
+            if ($product->isDirty('name')) {
+                $product->slug = Str::slug($product->name);
+            }
+            if ($product->isDirty('sub_type') && $product->sub_type) {
                 $product->sub_type_slug = Str::slug($product->sub_type);
             }
         });
 
-        static::saved(function () {
+        $refreshCatalog = function () {
+            Cache::forget('catalog_revision');
             RegenerateSitemap::dispatch();
-        });
-
-        static::deleted(function () {
-            RegenerateSitemap::dispatch();
-        });
+        };
+        static::saved($refreshCatalog);
+        static::deleted($refreshCatalog);
     }
 
     public function getVideoEmbedUrlAttribute()
@@ -79,7 +109,7 @@ class Product extends Model implements Sitemapable
     // ✅ დამატებული ფუნქცია საიტის რუკისთვის
     public function toSitemapTag(): Url | string | array
     {
-        return Url::create(route('products.show', $this))
+        return Url::create(route('products.show', $this->slug))
             ->setLastModificationDate($this->updated_at)
             ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
             ->setPriority(0.9);

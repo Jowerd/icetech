@@ -34,7 +34,7 @@
             @foreach($slides as $slide)
             <div class="col-12">
                 <div class="card border rounded-1 shadow-none bg-white">
-                    <div class="card-body p-3 d-flex flex-wrap align-items-center gap-3">
+                    <div class="slide-item card-body p-3 d-flex flex-wrap align-items-center gap-3">
 
                         {{-- სლაიდის ნომერი --}}
                         <div class="slide-order-badge">{{ $slide->order }}</div>
@@ -69,13 +69,13 @@
                         {{-- ღილაკები --}}
                         <div class="d-flex gap-2 flex-shrink-0">
                             <a href="{{ route('admin.slides.edit', $slide) }}"
-                               class="btn btn-sm btn-light border rounded-1 px-3">
+                               class="btn btn-sm btn-light border rounded-1 px-3" title="რედაქტირება">
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <form action="{{ route('admin.slides.destroy', $slide) }}" method="POST"
                                   onsubmit="return confirm('დარწმუნებული ხართ წაშლაში?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-light border text-danger rounded-1 px-3">
+                                <button type="submit" class="btn btn-sm btn-light border text-danger rounded-1 px-3" title="წაშლა">
                                     <i class="bi bi-trash3"></i>
                                 </button>
                             </form>
