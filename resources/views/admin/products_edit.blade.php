@@ -112,9 +112,6 @@
                                 </select>
                             </div>
 
-                            @if(config('catalog.variants'))
-                                <div class="col-12">@include('admin.partials.variants')</div>
-                            @endif
                             <div class="col-12">
                                 <label class="form-label small fw-bold text-primary">მახასიათებლები (თითო ხაზზე თითო მახასიათებელი)</label>
                                 <textarea name="features_text" class="form-control border-2 shadow-none" rows="5" placeholder="ზომა: 100x200...">{{ old('features_text', $product->features_text) }}</textarea>
@@ -217,9 +214,6 @@
 @endsection
 
 @section('scripts')
-@if(config('catalog.variants'))
-    <script src="{{ asset('js/admin-variants.js?v=' . filemtime(public_path('js/admin-variants.js'))) }}"></script>
-@endif
 <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.2/tinymce.min.js"></script>
 <script>
     tinymce.init({

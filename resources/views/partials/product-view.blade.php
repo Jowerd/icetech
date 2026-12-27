@@ -7,17 +7,7 @@
 
     $images = collect([$product->image])->merge($product->images->pluck('image'))
         ->filter()->unique()->map(fn ($path) => asset('storage/' . $path))->values();
-    $baseImage = $images->first() ?? asset('images/og-welcome-image.png');
-    $groups = config('catalog.variants') ? $product->variantGroups() : [];
-    $defaults = collect($groups)->map(fn ($group) => $group['options'][0]);
-    $defaultPhoto = $defaults->pluck('image')->filter()->first();
-    $mainImage = $defaultPhoto ? asset('storage/'.$defaultPhoto) : $baseImage;
-    if (!$images->contains($mainImage)) {
-        $images->prepend($mainImage);
-    }
-    $message = 'გამარჯობა, მაინტერესებს ' . $product->name;
-    $choices = $defaults->map(fn ($option, $index) => $groups[$index]['name'] . ': ' . $option['name'])->implode(', ');
-    $variantText = $choices !== '' ? ' — ' . $choices : '';
+    $mainImage = $images->first() ?? asset('images/og-welcome-image.png');
     $country = strtoupper($product->supplier_country ?? '');
 @endphp
 
@@ -64,26 +54,6 @@
             @endif
             @include('partials.condition-badge', ['condition' => $product->condition])
         </div>
-        @foreach($groups as $groupIndex => $group)
-            <fieldset class="product-variants">
-                <legend>{{ $group['name'] }}</legend>
-                @foreach($group['options'] as $option)
-                    <label>
-                        <input class="visually-hidden" type="radio" name="variant_{{ $groupIndex }}" value="{{ $option['name'] }}"
-                               data-group="{{ $group['name'] }}" data-photo="{{ $option['image'] ? asset('storage/'.$option['image']) : $baseImage }}"
-                               @checked($loop->first)>
-                        <span>
-                            @if(!empty($option['hex']))
-                                <i style="background-color: {{ $option['hex'] }}"></i>
-                            @elseif($option['image'])
-                                <img src="{{ asset('storage/'.$option['image']) }}" alt="" width="28" height="28">
-                            @endif
-                            {{ $option['name'] }}
-                        </span>
-                    </label>
-                @endforeach
-            </fieldset>
-        @endforeach
         <div class="product-offer">
             <p class="product-price">₾ {{ number_format($product->price, 2) }}</p>
             <span class="stock-status {{ $product->in_stock ? '' : 'unavailable' }}">
@@ -92,8 +62,7 @@
         </div>
         <div class="purchase-help">
             <a class="action-link" href="tel:+995511555888"><i class="bi bi-telephone"></i> 511 555 888</a>
-            <a class="action-link" data-message="{{ $message }}" data-url="{{ request()->url() }}"
-               href="https://wa.me/995511555888?text={{ rawurlencode($message . $variantText . ' ' . request()->url()) }}" rel="noopener" target="_blank"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+            <a class="action-link" href="https://wa.me/995511555888?text={{ rawurlencode('გამარჯობა, მაინტერესებს ' . $product->name . ' ' . request()->url()) }}" rel="noopener" target="_blank"><i class="bi bi-whatsapp"></i> WhatsApp</a>
         </div>
         <div class="product-tools">
             <button class="btn-compare-full"

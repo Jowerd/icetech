@@ -24,7 +24,6 @@ class Product extends Model implements Sitemapable
         'condition',
         'in_stock',
         'is_visible',
-        'variants',
         'video_link',
         'slug',
         'sub_type',
@@ -33,20 +32,7 @@ class Product extends Model implements Sitemapable
     protected $casts = [
         'in_stock' => 'boolean',
         'is_visible' => 'boolean',
-        'variants' => 'array',
     ];
-
-    public function variantGroups(): array
-    {
-        // Original color options predate group names.
-        return collect($this->variants)
-            ->groupBy(fn ($item) => $item['group'] ?? 'ფერი')
-            ->map(fn ($items, $name) => [
-                'name' => (string) $name,
-                'swatches' => !empty($items->first()['hex']),
-                'options' => $items->all(),
-            ])->values()->all();
-    }
 
     public function scopeVisible(Builder $query): Builder
     {

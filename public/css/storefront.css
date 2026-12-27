@@ -322,8 +322,6 @@ body .product-card.card:hover, body .blog-card:hover {
 }
 .product-card + .btn-compare { opacity: 1; border-color: var(--line); }
 .product-card .product-card-info { padding: 16px; }
-.product-card .card-colors { display: inline-flex; margin-left: auto; align-items: center; gap: 3px; font-size: 11px; }
-.card-colors i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px #10294330; }
 .product-card .product-card-title { font-size: 15px; color: var(--ink); line-height: 1.5; font-weight: 650; }
 .product-card .product-card-footer { border-color: var(--line); align-items: center; }
 .product-card .product-card-price { font-size: 18px; font-weight: 750; color: var(--navy); }

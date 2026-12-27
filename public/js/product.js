@@ -5,55 +5,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const dialog = document.querySelector('.photo-dialog');
     const preview = dialog.querySelector('img');
     const thumbs = [...document.querySelectorAll('.gallery-thumb')];
-    const productName = mainImage.alt;
     let index = 0;
 
     function selectPhoto(position) {
         index = (position + thumbs.length) % thumbs.length;
         thumbs.forEach((thumb, i) => thumb.setAttribute('aria-pressed', String(i === index)));
         mainImage.src = thumbs[index].dataset.src;
-        mainImage.alt = thumbs[index].dataset.alt || productName;
-        if (dialog.open) {
-            preview.src = mainImage.src;
-            preview.alt = mainImage.alt;
-        }
+        if (dialog.open) preview.src = mainImage.src;
     }
 
     thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => selectPhoto(i)));
-    const choices = [...document.querySelectorAll('.product-variants input')];
-    const contact = document.querySelector('.purchase-help [data-message]');
-
-    function selectVariant(option) {
-        const photo = option.dataset.photo;
-        const label = productName + ' — ' + option.dataset.group + ': ' + option.value;
-        if (thumbs.length) {
-            const match = thumbs.findIndex(thumb => thumb.dataset.src === photo);
-            const target = match < 0 ? 0 : match;
-            if (match < 0) {
-                thumbs[target].dataset.src = photo;
-                thumbs[target].querySelector('img').src = photo;
-            }
-            thumbs[target].dataset.alt = label;
-            selectPhoto(target);
-        } else {
-            mainImage.src = photo;
-            mainImage.alt = label;
-        }
-        const selected = choices.filter(input => input.checked)
-            .map(input => input.dataset.group + ': ' + input.value).join(', ');
-        const link = new URL(contact.href);
-        link.searchParams.set('text', contact.dataset.message + ' — ' + selected + ' ' + contact.dataset.url);
-        contact.href = link.href;
-    }
-
-    // A click also restores the photo of an already selected option after browsing the gallery.
-    choices.forEach(option => {
-        option.addEventListener('click', () => selectVariant(option));
-        option.addEventListener('change', () => selectVariant(option));
-    });
     document.querySelector('.photo-stage').addEventListener('click', () => {
         preview.src = mainImage.src;
-        preview.alt = mainImage.alt;
         dialog.showModal();
     });
     dialog.querySelector('.photo-close').addEventListener('click', () => dialog.close());

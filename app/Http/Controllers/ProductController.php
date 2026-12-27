@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -65,8 +63,6 @@ class ProductController extends Controller
     private function saveProduct(Request $request, Product $product)
     {
         $creating = !$product->exists;
-        $variantsEnabled = config('catalog.variants');
-        $existing = collect($product->variants)->keyBy('id');
         $imageRules = 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048';
         $data = $request->validate([
             'category_id' => 'required|exists:categories,id',
@@ -82,34 +78,11 @@ class ProductController extends Controller
             'gallery_images' => 'nullable|array|max:10',
             'gallery_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
             'is_visible' => 'sometimes|required|boolean',
-            'variants' => $variantsEnabled ? 'sometimes|array' : 'exclude',
-            'variants.*' => 'array:name,swatches,options',
-            'variants.*.name' => 'required|string|max:60|distinct:ignore_case',
-            'variants.*.swatches' => 'sometimes|boolean',
-            'variants.*.options' => ['bail', 'required', 'array', 'min:1', function ($attribute, $options, $fail) {
-                $names = collect($options)->pluck('name')->filter(fn ($name) => is_string($name))->map(fn ($name) => mb_strtolower($name));
-                if ($names->duplicates()->isNotEmpty()) {
-                    $fail('ერთ ჯგუფში ვარიანტების სახელები განსხვავებული უნდა იყოს.');
-                }
-            }],
-            'variants.*.options.*' => 'array:id,name,hex,photo,remove_photo',
-            'variants.*.options.*.id' => ['sometimes', 'required', 'string', 'distinct', Rule::in($existing->keys()->all())],
-            'variants.*.options.*.name' => 'required|string|max:80',
-            'variants.*.options.*.hex' => ['required_if:variants.*.swatches,1', 'string', 'regex:/^#[a-fA-F0-9]{6}$/D'],
-            'variants.*.options.*.photo' => $imageRules,
-            'variants.*.options.*.remove_photo' => 'sometimes|boolean',
-        ], [
-            'variants.*.name.required' => 'მიუთითეთ ჯგუფის სახელი.',
-            'variants.*.name.distinct' => 'ამ სახელით ჯგუფი უკვე არსებობს. ვარიანტი იმავე ჯგუფში დაამატეთ.',
-            'variants.*.options.required' => 'ჯგუფში ერთი ვარიანტი მაინც დაამატეთ.',
-            'variants.*.options.*.name.required' => 'მიუთითეთ ვარიანტის სახელი.',
-            'variants.*.options.*.id.in' => 'ვარიანტები შეიცვალა. განაახლეთ გვერდი და სცადეთ ხელახლა.',
-            'variants.*.options.*.photo.max' => 'ვარიანტის ფოტოს ზომა არ უნდა აღემატებოდეს 2 მბ-ს.',
         ]);
 
-        $product->fill(Arr::except($data, ['image', 'gallery_images', 'variants']));
+        $product->fill(Arr::except($data, ['image', 'gallery_images']));
         $product->in_stock = $request->boolean('in_stock');
-        $oldImages = $existing->pluck('image')->push($product->image)->filter();
+        $oldImage = $product->image;
         $service = new ImageService();
         $uploads = [];
         $upload = function ($file) use ($service, &$uploads) {
@@ -119,25 +92,6 @@ class ProductController extends Controller
         try {
             if ($request->hasFile('image')) {
                 $product->image = $upload($request->file('image'));
-            }
-
-            // Resolve retained photos only from this product, never from a submitted path.
-            if ($variantsEnabled && ($request->has('variants_present') || isset($data['variants']))) {
-                $variants = [];
-                foreach ($data['variants'] ?? [] as $group) {
-                    foreach ($group['options'] as $option) {
-                        $id = $option['id'] ?? (string) Str::uuid();
-                        $image = empty($option['remove_photo']) ? ($existing[$id]['image'] ?? null) : null;
-                        $variants[] = [
-                            'id' => $id,
-                            'group' => $group['name'],
-                            'name' => $option['name'],
-                            'hex' => !empty($group['swatches']) ? $option['hex'] : null,
-                            'image' => isset($option['photo']) ? $upload($option['photo']) : $image,
-                        ];
-                    }
-                }
-                $product->variants = $variants ?: null;
             }
 
             DB::transaction(function () use ($product, $data, $upload) {
@@ -151,8 +105,9 @@ class ProductController extends Controller
             throw $exception;
         }
 
-        $kept = collect($product->variants)->pluck('image')->push($product->image);
-        Storage::disk('public')->delete($oldImages->diff($kept)->all());
+        if ($oldImage && $oldImage !== $product->image) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         return redirect()->route('admin.products.index')->with('success', $creating
             ? 'პროდუქტი წარმატებით დაემატა!'
@@ -287,9 +242,10 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($id);
 
-        $images = collect($product->variants)->pluck('image')->push($product->image)->filter();
         $product->delete();
-        Storage::disk('public')->delete($images->all());
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
+        }
 
         return redirect()->route('admin.products.index')->with('success', 'პროდუქტი წარმატებით წაიშალა!');
     }

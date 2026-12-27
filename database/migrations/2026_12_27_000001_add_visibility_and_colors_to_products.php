@@ -10,14 +10,13 @@ return new class extends Migration
     {
         Schema::table('products', function (Blueprint $table) {
             $table->boolean('is_visible')->default(true);
-            $table->json('color_variants')->nullable();
         });
     }
 
     public function down(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->dropColumn(['is_visible', 'color_variants']);
+            $table->dropColumn('is_visible');
         });
     }
 };

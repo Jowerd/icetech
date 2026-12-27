@@ -6,7 +6,6 @@ use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -105,7 +104,7 @@ class AdminCatalogTest extends TestCase
         $this->get('/products/feed.xml')->assertSee('Polar X1');
     }
 
-    public function test_disabled_variants_are_not_displayed_or_overwritten_by_product_edits(): void
+    public function test_visibility_and_product_edits_preserve_legacy_data_without_exposing_it(): void
     {
         $this->actingAs(new Admin(), 'admin');
         $data = [
@@ -114,7 +113,11 @@ class AdminCatalogTest extends TestCase
         ];
         $variants = [['id' => 'blue', 'name' => 'Blue', 'hex' => '#0000ff', 'image' => 'saved.webp']];
         Storage::disk('public')->put('saved.webp', 'saved');
-        $product = Product::create($data + ['variants' => $variants]);
+        $this->assertFalse(Schema::hasColumn('products', 'variants'));
+        $this->assertFalse(Schema::hasColumn('products', 'color_variants'));
+        Schema::table('products', fn (Blueprint $table) => $table->json('variants')->nullable());
+        $product = Product::create($data);
+        $product->forceFill(['variants' => json_encode($variants)])->save();
         foreach (['/admin/products/create', route('admin.products.edit', $product)] as $url) {
             $this->get($url)->assertOk()->assertSee('name="is_visible"', false)
                 ->assertDontSee('variant-editor')->assertDontSee('admin-variants.js');
@@ -127,77 +130,7 @@ class AdminCatalogTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->patchJson(route('admin.products.visibility', $product), ['is_visible' => 0])
             ->assertOk()->assertExactJson(['is_visible' => false]);
-        $this->assertSame($variants, $product->refresh()->variants);
+        $this->assertSame($variants, json_decode($product->refresh()->variants, true));
         Storage::disk('public')->assertExists('saved.webp');
-    }
-
-    public function test_existing_colors_open_as_a_group_and_can_be_saved_alongside_voltage(): void
-    {
-        config(['catalog.variants' => true]);
-        $this->actingAs(new Admin(), 'admin');
-        $data = [
-            'category_id' => Category::create(['name' => 'Freezers'])->id, 'name' => 'Chiller',
-            'price' => 850, 'supplier_country' => 'IT', 'condition' => 'new', 'in_stock' => true,
-        ];
-        $color = ['id' => 'old-id', 'name' => 'შავი', 'hex' => '#111111'];
-        $product = Product::create($data + ['variants' => [$color + ['image' => 'original.webp']]]);
-        $this->get(route('admin.products.edit', $product))->assertOk()
-            ->assertSee('value="ფერი"', false)->assertSee('original.webp');
-        $this->put(route('admin.products.update', $product), $data + ['variants' => [
-            ['name' => 'ფერი', 'swatches' => '1', 'options' => [$color]],
-            ['name' => 'ძაბვა', 'options' => [['name' => '220 V'], ['name' => '380 V']]],
-        ]])->assertSessionHasNoErrors();
-        $this->assertSame('original.webp', $product->refresh()->variants[0]['image']);
-        $this->get('/products/chiller')->assertOk()->assertSee('შავი')->assertSee('380 V');
-    }
-
-    public function test_optional_groups_keep_their_photos_when_edited_and_remove_unused_files(): void
-    {
-        config(['catalog.variants' => true]);
-        $this->actingAs(new Admin(), 'admin');
-        $data = [
-            'category_id' => Category::create(['name' => 'Freezers'])->id, 'name' => 'Cooler',
-            'price' => 850, 'supplier_country' => 'IT', 'condition' => 'new', 'variants_present' => 1,
-        ];
-        $this->post('/admin/products', $data + ['is_visible' => 0, 'variants' => [
-            ['name' => 'ფერი', 'swatches' => '1', 'options' => [
-                ['name' => 'თეთრი', 'hex' => '#ffffff'],
-                ['name' => 'შავი', 'hex' => '#111111', 'photo' => UploadedFile::fake()->image('black.jpg')],
-            ]],
-            ['name' => 'ძაბვა', 'options' => [
-                ['name' => '220 V', 'photo' => UploadedFile::fake()->image('220.jpg')],
-                ['name' => '380 V', 'photo' => UploadedFile::fake()->image('380.jpg')],
-            ]],
-        ]])->assertSessionHasNoErrors();
-        $product = Product::sole();
-        $this->assertFalse($product->is_visible);
-        $this->assertCount(4, $product->variants);
-        $this->assertCount(2, $product->variantGroups());
-        [, $black, $low, $high] = $product->variants;
-        $images = array_column([$black, $low, $high], 'image');
-        Storage::disk('public')->assertExists($images);
-        $edit = route('admin.products.update', $product);
-        $this->get($edit.'/edit')->assertOk()->assertSee($black['image'])->assertSee($high['image']);
-        $this->put($edit, $data + ['variants' => [
-            ['name' => 'ფერი', 'swatches' => '1', 'options' => [['name' => 'Red', 'hex' => 'bad']]],
-            ['name' => 'ძაბვა', 'options' => [['name' => '220 V'], ['name' => '220 V']]],
-        ]])->assertSessionHasErrors(['variants.0.options.0.hex', 'variants.1.options']);
-        $this->put($edit, $data + ['is_visible' => 1, 'variants' => [
-            ['name' => 'ფერი', 'swatches' => '1', 'options' => [
-                ['id' => $black['id'], 'name' => 'გრაფიტი', 'hex' => '#212121'],
-            ]],
-            ['name' => 'ძაბვა', 'options' => [
-                ['id' => $high['id'], 'name' => '380 V'],
-                ['id' => $low['id'], 'name' => '220 V', 'remove_photo' => '1'],
-            ]],
-            ['name' => 'მოცულობა', 'options' => [['name' => '80 ლ'], ['name' => '120 ლ']]],
-        ]])->assertSessionHasNoErrors();
-        $this->assertSame($high['image'], $product->refresh()->variants[1]['image']);
-        Storage::disk('public')->assertMissing($low['image']);
-        $this->get('/products/cooler')->assertOk()->assertSee('გრაფიტი')->assertSee($black['image'])
-            ->assertSee('380 V')->assertSee($high['image'])->assertSee('80 ლ')->assertDontSee('თეთრი');
-        $this->put($edit, $data)->assertSessionHasNoErrors();
-        $this->assertNull($product->refresh()->variants);
-        Storage::disk('public')->assertMissing($images);
     }
 }

@@ -349,35 +349,8 @@
     .admin .record-table .product-item td .badge { max-width: 140px; overflow-wrap: anywhere; }
     .visibility-button { min-width: 100px; padding: 7px 9px; gap: 5px; font-size: 12px; }
 }
-.variant-editor { background: var(--mist); padding: 16px; border-radius: 12px; font-size: 14px; }
-.variant-group { container-type: inline-size; background: white; border-radius: 12px; padding: 14px; margin-top: 14px; border: 1px solid var(--line); }
-.variant-heading, .variant-option { display: flex; align-items: center; gap: 10px; }
-.variant-editor .form-control { min-width: 0; flex: 1; }
-.variant-option { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
-.variant-option input[type=color] {
-    width: 38px;
-    height: 38px;
-    cursor: pointer;
-    padding: 3px;
-    border: 1px solid var(--line);
-    background: white;
-    border-radius: 50%;
-}
-.variant-option input[type=color]:disabled, .variant-photo [hidden] { display: none !important; }
-.variant-option input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
-.variant-option input[type=color]::-webkit-color-swatch { border-radius: 50%; border: 1px solid #10294320; }
-.variant-photo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.variant-photo img { width: 42px; height: 42px; object-fit: contain; border-radius: 6px; }
-.variant-photo label:focus-within { outline: 2px solid var(--teal); }
-@container (max-width: 450px) {
-    .variant-option { flex-wrap: wrap; gap: 6px; }
-    .variant-photo { order: 1; width: 100%; }
-    .variant-group .form-control { padding-inline: 8px; font-size: 13px; }
-    .variant-group .btn.text-danger { padding-inline: 6px; }
-}
 @media (max-width: 575px) {
     .record-filter:has(#visibilityFilter) select { flex: 1 1 100%; max-width: none !important; }
-    .variant-editor, .variant-group { padding: 10px; }
 }
 @media (max-width: 767px) {
     .record-filter { flex-wrap: wrap; }
